@@ -25,3 +25,8 @@
 - UI: `invalidateFilter()` (deprecated in Qt 6.10) replaced by `beginFilterChange()/endFilterChange()` with fallback for older Qt.
 - CI: `scripts/manifest.py verify` runs first and fails with a list of missing/different files when the uploaded tree is not the release (partial or mixed upload). Reason: the reported Linux error text matches the 1.0 code exactly.
 - Test hygiene: unclosed `/proc` files in two tests.
+
+## 0.1.3 - Windows test fix
+- Test bug (not a program bug): `monkeypatch.setattr(os, "pathconf", ...)` fails on Windows because `os.pathconf` does not exist there. The production call was already guarded.
+- Code hardening: the file-system probe is now an isolated function `_fs_name_max()` that uses `getattr(os, "pathconf", None)`, falls back to 255 on any error or nonsensical value (0, negative, non-int) and never lets a name shrink below 32 bytes.
+- Tests: the small-limit simulation patches OUR probe (identical on both OSes); new tests for missing `os.pathconf`, probe errors/odd values, Unix rules forced on any OS, and a no-simulation test that creates the real files (name, `.aria2`, `.1`) on the host file system.

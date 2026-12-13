@@ -33,6 +33,25 @@ def _existing_ancestor(directory: str) -> str:
     return probe or "."
 
 
+MIN_NAME_BYTES = 32      # never shrink a name below this, whatever the file system reports
+DEFAULT_FS_NAME_MAX = 255
+
+
+def _fs_name_max(directory: str) -> int:
+    """Maximum length in BYTES of one file name on the file system holding `directory`.
+
+    os.pathconf exists only on Unix, so it is looked up with getattr: on Windows (or any platform
+    without it, or when it fails or returns a nonsensical value) the common default of 255 is used."""
+    pathconf = getattr(os, "pathconf", None)
+    if pathconf is None:
+        return DEFAULT_FS_NAME_MAX
+    try:
+        value = pathconf(_existing_ancestor(directory), "PC_NAME_MAX")
+    except (OSError, ValueError, TypeError):
+        return DEFAULT_FS_NAME_MAX
+    return value if isinstance(value, int) and value >= MIN_NAME_BYTES else DEFAULT_FS_NAME_MAX
+
+
 def name_limits(directory: str, *, windows: bool | None = None) -> tuple[int, int]:
     """Return (max UTF-16 units, max UTF-8 bytes) for ONE file name created inside `directory`.
 
@@ -48,12 +67,9 @@ def name_limits(directory: str, *, windows: bool | None = None) -> tuple[int, in
         name_units = 255 - _ENGINE_SUFFIX
         name_bytes = MAX_NAME_BYTES
     else:
-        try:
-            fs_name_max = os.pathconf(_existing_ancestor(directory), "PC_NAME_MAX")
-        except (OSError, ValueError, AttributeError):
-            fs_name_max = 255
+        fs_name_max = _fs_name_max(directory)
         name_units = 255 - _ENGINE_SUFFIX
-        name_bytes = min(MAX_NAME_BYTES, fs_name_max - _ENGINE_SUFFIX - 8)
+        name_bytes = max(MIN_NAME_BYTES, min(MAX_NAME_BYTES, fs_name_max - _ENGINE_SUFFIX - 8))
     return min(by_path, name_units), name_bytes
 
 

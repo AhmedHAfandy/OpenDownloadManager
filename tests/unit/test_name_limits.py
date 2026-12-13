@@ -3,6 +3,7 @@ import ntpath
 import os
 
 import pytest
+from odm.security import paths
 from odm.security.paths import (MAX_NAME_BYTES, PATH_LIMIT, fit_name, name_limits, normalize_engine_path,
                                 sanitize_filename, utf16_len)
 
@@ -53,10 +54,59 @@ def test_folder_that_leaves_no_room_is_refused_with_a_clear_message(tmp_path):
 
 
 def test_filesystem_with_a_small_name_limit_is_honoured(tmp_path, monkeypatch):
-    monkeypatch.setattr(os, "pathconf", lambda *_: 143)       # e.g. eCryptfs
+    # Simulates what the file-system probe reports (e.g. eCryptfs: 143 bytes). Patches OUR probe function,
+    # not os.pathconf, so the test is identical on Linux and Windows (os.pathconf does not exist on Windows).
+    monkeypatch.setattr(paths, "_fs_name_max", lambda _directory: 143)
     units, nbytes = name_limits(str(tmp_path), windows=False)
+    # fit_name uses the host platform's rules, so exercise the Unix rules through _cap with the same limits
+    out = paths._cap("ن" * 400 + ".bin", units, nbytes)
+    assert nbytes <= 143 - len(".aria2") - 2
+    assert len(out.encode()) <= nbytes and out.endswith(".bin")
+
+
+def test_probe_result_is_used_by_fit_name_on_unix_rules(tmp_path, monkeypatch):
+    monkeypatch.setattr(paths, "_fs_name_max", lambda _directory: 143)
+    monkeypatch.setattr(paths.sys, "platform", "linux")        # force the Unix branch on any OS
     out = fit_name(str(tmp_path), "ن" * 400 + ".bin")
-    assert nbytes <= 143 - len(".aria2") - 2 and len(out.encode()) <= nbytes and out.endswith(".bin")
+    assert len(out.encode()) <= 143 - len(".aria2") - 2 and out.endswith(".bin")
+
+
+@pytest.mark.parametrize("reported", [0, -1, 7, None, "x"])
+def test_nonsensical_probe_values_fall_back_to_the_default(tmp_path, monkeypatch, reported):
+    # os.pathconf is added with raising=False so this works where it does not exist (Windows)
+    monkeypatch.setattr(os, "pathconf", lambda *_a: reported, raising=False)
+    assert paths._fs_name_max(str(tmp_path)) == paths.DEFAULT_FS_NAME_MAX
+    assert name_limits(str(tmp_path), windows=False)[1] == paths.MAX_NAME_BYTES
+
+
+def test_probe_errors_fall_back_to_the_default(tmp_path, monkeypatch):
+    def boom(*_a):
+        raise OSError("probe failed")
+    monkeypatch.setattr(os, "pathconf", boom, raising=False)
+    assert paths._fs_name_max(str(tmp_path)) == paths.DEFAULT_FS_NAME_MAX
+
+
+def test_program_works_when_os_pathconf_does_not_exist(tmp_path, monkeypatch):
+    """Windows has no os.pathconf: nothing may crash and the long Arabic name must still be shortened."""
+    monkeypatch.delattr(os, "pathconf", raising=False)            # absent on Windows already; removed elsewhere
+    assert not hasattr(os, "pathconf")
+    assert paths._fs_name_max(str(tmp_path)) == paths.DEFAULT_FS_NAME_MAX
+    for windows in (False, True):
+        units, nbytes = name_limits(str(tmp_path), windows=windows)
+        assert nbytes == paths.MAX_NAME_BYTES and units > 0
+    out = fit_name(str(tmp_path), sanitize_filename("ن" * 400 + ".bin", directory=str(tmp_path)))
+    assert out.endswith(".bin") and len(out.encode()) <= paths.MAX_NAME_BYTES
+
+
+@pytest.mark.parametrize("label", ["arabic_400", "english_400_pdf", "arabic_spaces_multi_ext"])
+def test_the_real_file_system_accepts_the_shortened_names(label, tmp_path):
+    """No simulation: create the real files (name, aria2 control file, '.1' rename) on THIS machine's
+    file system. Works on Linux and Windows, so it checks the actual limits of whichever system runs it."""
+    name = fit_name(str(tmp_path), sanitize_filename(CASES[label], directory=str(tmp_path)))
+    for variant in (name, name + ".aria2", name[: -len(EXPECTED_EXT[label])] + ".1" + EXPECTED_EXT[label]):
+        path = tmp_path / variant
+        path.write_bytes(b"x")
+        assert path.exists() and os.path.getsize(path) == 1
 
 
 def test_engine_paths_with_mixed_separators_are_normalised_for_windows():
