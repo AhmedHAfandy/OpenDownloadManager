@@ -119,6 +119,7 @@ class _Handler(BaseHTTPRequestHandler):
             if head:
                 return
             bps = int(query.get("bps", [300_000])[0]) if kind == "slow" else 0
+            t0 = time.monotonic()
             drop_after = None
             if kind == "drop":
                 with srv.lock:
@@ -128,13 +129,15 @@ class _Handler(BaseHTTPRequestHandler):
             sent = 0
             for chunk in generate(start, end):
                 if bps:
-                    for i in range(0, len(chunk), 1024):
-                        piece = chunk[i:i + 1024]
-                        self.wfile.write(piece)
-                        sent += len(piece)
-                        with srv.lock:
-                            srv.bytes_sent += len(piece)
-                        time.sleep(len(piece) / bps)
+                    self.wfile.write(chunk)
+                    sent += len(chunk)
+                    with srv.lock:
+                        srv.bytes_sent += len(chunk)
+                    # sleep only the deficit against a monotonic schedule: accurate even when
+                    # the OS timer granularity is ~15 ms (Windows) and one sleep() would overshoot
+                    deficit = t0 + sent / bps - time.monotonic()
+                    if deficit > 0.005:
+                        time.sleep(deficit)
                 else:
                     self.wfile.write(chunk)
                     sent += len(chunk)

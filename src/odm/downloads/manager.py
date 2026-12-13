@@ -14,7 +14,8 @@ from odm.core.errors import friendly_error
 from odm.core.models import LIVE_STATES, Status, Task
 from odm.database.db import Database, now_iso
 from odm.engines.base import DownloadEngine, EngineError, EngineItem, EngineUnavailable
-from odm.security.paths import check_directory, ensure_within, guess_filename, sanitize_filename
+from odm.security.paths import (check_directory, ensure_within, fit_name, guess_filename, normalize_engine_path,
+                                remove_with_retry, sanitize_filename)
 from odm.security.urlcheck import redact_url, validate_url
 
 log = logging.getLogger("odm.manager")
@@ -83,7 +84,8 @@ class DownloadManager:
             if os.path.exists(partial) and not os.path.exists(partial + ".aria2"):
                 # Partial data without aria2's control file cannot be trusted (a multi-connection
                 # download leaves holes). Start that file again instead of risking corruption.
-                os.remove(partial)
+                if not remove_with_retry(partial):
+                    raise OSError("the old partial file is locked by another program")
                 self.db.update_task(task.id, completed_bytes=0, file_path="")
                 log.warning("partial file without control file discarded: %s", os.path.basename(partial))
             out = os.path.basename(partial)
@@ -111,7 +113,7 @@ class DownloadManager:
                 return existing
             directory = os.path.abspath(directory or self.default_dir)
             check_directory(directory)
-            requested = sanitize_filename(filename) if filename.strip() else ""
+            requested = fit_name(directory, sanitize_filename(filename, directory=directory)) if filename.strip() else ""
             display = requested or guess_filename(url)
             task = self.db.insert_task(
                 url=url, filename=display, requested_name=requested, directory=directory,
@@ -166,10 +168,8 @@ class DownloadManager:
         except ValueError:
             return
         for p in (base, base + ".aria2"):
-            try:
-                os.remove(p)
-            except OSError:
-                pass
+            if not remove_with_retry(p):
+                self._log_error("cancel", f"could not delete partial file (locked): {os.path.basename(p)}")
 
     def retry(self, task_id: int) -> None:
         with self.lock:
@@ -247,9 +247,10 @@ class DownloadManager:
                    "speed": item.speed, "connections": item.connections}
         if item.path and (item.completed > 0 or item.state == "complete"):
             # bytes exist on disk at this path, so it is safely "ours"
-            f["file_path"] = item.path
-            f["filename"] = os.path.basename(item.path)
-            f["directory"] = os.path.dirname(item.path) or task.directory
+            path = normalize_engine_path(item.path)   # aria2 on Windows may report mixed '\\' and '/'
+            f["file_path"] = path
+            f["filename"] = os.path.basename(path)
+            f["directory"] = os.path.dirname(path) or task.directory
             f["category"] = categorize(f["filename"])
         state = item.state
         if state != "active":
@@ -268,7 +269,13 @@ class DownloadManager:
             msg = friendly_error(item.error_code, item.error_message)
             f.update(status=Status.FAILED, speed=0, connections=0, error_code=item.error_code,
                      error_message=msg, gid=None)
-            self._log_error("download", f"{redact_url(task.url)}: {msg} [{item.error_message[:120]}]", item.error_code)
+            extra = ""
+            if item.error_code in (15, 16, 17, 18):
+                name = task.requested_name or task.filename
+                extra = (f" (name: {len(name)} chars/{len(name.encode('utf-8'))} bytes, "
+                         f"folder: {len(task.directory)} chars)")
+            self._log_error("download", f"{redact_url(task.url)}: {msg} [{item.error_message[:120]}]{extra}",
+                            item.error_code)
         elif state == "removed":
             f.update(status=Status.CANCELED, speed=0, connections=0, gid=None)
         return f

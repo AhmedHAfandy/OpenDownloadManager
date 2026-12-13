@@ -33,3 +33,8 @@ def test_friendly_error_reads_engine_text_for_code_1():
     assert "dns" in friendly_error(1, "Name or service not known").lower()
     assert "certificate" in friendly_error(1, "SSL/TLS handshake failure").lower()
     assert friendly_error(4).startswith("The file was not found")
+
+
+def test_windows_style_engine_messages_are_mapped():
+    assert "dns" in friendly_error(1, "No such host is known.").lower()
+    assert "could not connect" in friendly_error(1, "No connection could be made because the target machine actively refused it").lower()

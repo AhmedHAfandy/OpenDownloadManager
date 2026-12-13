@@ -4,3 +4,24 @@
 
 ## 0.1.0 - Phase 1
 - Core, SQLite, aria2 adapter (JSON-RPC), manager, basic PySide6 UI, 77 automated tests, CI/build workflows (not yet run on GitHub).
+
+## 0.1.1 - Windows verification pass (still Phase 1)
+- Fix: cancelling on Windows could leave the partial file (file locked a moment after the engine releases it) -> delete with retry.
+- Fix: names are limited by UTF-8 BYTES as well as characters; over-long names and over-long paths are shortened instead of failing.
+- Security: bidirectional override characters (U+202A-202E, U+2066-2069) are stripped from file names (RLO spoofing).
+- Fix: path containment check is case-insensitive / drive-safe (Windows).
+- New: single-instance lock; unhandled-error log + dialog for the windowed exe; native Downloads folder; data in %LOCALAPPDATA%.
+- New: `--gui-smoke` (opens and renders the real window, saves a screenshot).
+- Build: aria2 bundled as plain data (not analysed/rewritten), build refuses to continue without it; installer keyword compatibility with all Inno Setup 6.x.
+- CI: workflows pinned to commit SHAs; bundle-content check; smoke tests run with Python stripped from PATH; portable zip and installer are really unpacked/installed and run; test logs and screenshot uploaded as artifacts.
+- Test server throttling no longer depends on OS timer granularity (Windows ~15 ms).
+
+## 0.1.2 - CI failure fixes
+- Name limits are now ONE central, platform-aware function (`security.paths.name_limits`): UTF-8 bytes (file system NAME_MAX via pathconf), UTF-16 units (Windows 255 / 260), room for `.aria2` and aria2's `.1` rename, compound extensions (`.tar.gz`) kept, never cuts a character, idempotent. Reason: a 400-character Arabic name is ~800 bytes and made aria2 fail with error 16 on ext4 and Windows.
+- `DownloadManager.add_url` applies it before the name is stored and before it is sent as `out`; both are the same string (tested with a recording engine).
+- Engine paths are stored with `os.path.normpath` (aria2 on Windows reports `C:\\dl/file`), so the UI shows consistent separators. Reason: mixed separators are a real inconsistency, not only a test problem.
+- Error log of name/path failures (aria2 codes 15-18) now records name length in chars/bytes and folder length (never the name itself).
+- Tests: path assertions use `os.path.samefile` (correct on every OS); 19 new tests (limits, name pipeline, 4 real long-name downloads with SHA-256).
+- UI: `invalidateFilter()` (deprecated in Qt 6.10) replaced by `beginFilterChange()/endFilterChange()` with fallback for older Qt.
+- CI: `scripts/manifest.py verify` runs first and fails with a list of missing/different files when the uploaded tree is not the release (partial or mixed upload). Reason: the reported Linux error text matches the 1.0 code exactly.
+- Test hygiene: unclosed `/proc` files in two tests.

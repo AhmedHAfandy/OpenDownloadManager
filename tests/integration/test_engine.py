@@ -39,7 +39,8 @@ def test_rpc_client_refuses_non_loopback_host():
 
 @pytest.mark.skipif(sys.platform != "linux", reason="uses /proc")
 def test_rpc_listens_on_loopback_only(engine):
-    rows = [l.split() for l in open("/proc/net/tcp").read().splitlines()[1:]]
+    with open("/proc/net/tcp") as fh:
+        rows = [l.split() for l in fh.read().splitlines()[1:]]
     port_hex = f"{engine.port:04X}"
     listening = [r[1] for r in rows if r[3] == "0A" and r[1].endswith(":" + port_hex)]
     assert listening, "RPC port not found among listening sockets"
@@ -48,7 +49,8 @@ def test_rpc_listens_on_loopback_only(engine):
 
 @pytest.mark.skipif(sys.platform != "linux", reason="uses /proc")
 def test_secret_is_not_on_the_command_line(engine):
-    cmdline = open(f"/proc/{engine.pid}/cmdline", "rb").read().decode(errors="replace")
+    with open(f"/proc/{engine.pid}/cmdline", "rb") as fh:
+        cmdline = fh.read().decode(errors="replace")
     secret = engine._secret
     assert secret not in cmdline
     assert oct(os.stat(engine._conf).st_mode & 0o777) == "0o600"

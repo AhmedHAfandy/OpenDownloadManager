@@ -16,7 +16,7 @@ _ARIA2 = {
     13: "A file with this name already exists.",
     14: "Could not rename the file.",
     15: "Could not open the existing file.",
-    16: "Could not create the file (check permissions and the folder).",
+    16: "Could not create the file (check permissions, the folder, and that the path is not too long).",
     17: "Disk write error.",
     18: "Could not create the destination folder.",
     19: "DNS lookup failed: the server name could not be resolved.",
@@ -34,9 +34,9 @@ def friendly_error(code: int, raw: str = "") -> str:
     may contain URLs with access tokens; it is only written (redacted) to the log."""
     low = (raw or "").lower()
     if code in (0, 1) and low:
-        if "refused" in low or "unreachable" in low or "connection reset" in low:
+        if any(k in low for k in ("refused", "unreachable", "connection reset", "actively refused")):
             return _ARIA2[6]
-        if "resolve" in low or "name or service" in low or "no address" in low:
+        if any(k in low for k in ("resolve", "name or service", "no address", "no such host", "host is known", "getaddrinfo")):
             return _ARIA2[19]
         if "timed out" in low or "timeout" in low:
             return _ARIA2[2]

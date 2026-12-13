@@ -105,13 +105,21 @@ class DownloadsProxy(QSortFilterProxyModel):
         self.section = "All Downloads"
         self.text = ""
 
+    def _refilter(self) -> None:
+        # Qt >= 6.9 replaced invalidateFilter() (deprecated in 6.10) by beginFilterChange()/endFilterChange().
+        if hasattr(self, "beginFilterChange"):
+            self.beginFilterChange()
+            self.endFilterChange()
+        else:  # older Qt/PySide builds
+            self.invalidateFilter()
+
     def set_section(self, name: str) -> None:
         self.section = name
-        self.invalidateFilter()
+        self._refilter()
 
     def set_text(self, text: str) -> None:
         self.text = text.strip().lower()
-        self.invalidateFilter()
+        self._refilter()
 
     def filterAcceptsRow(self, row, parent):
         t: Task = self.sourceModel().task_at(row)

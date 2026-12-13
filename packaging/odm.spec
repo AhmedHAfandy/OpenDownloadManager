@@ -8,7 +8,11 @@ binaries, datas = [], []
 
 aria2 = os.environ.get("ODM_BUNDLE_ARIA2") or os.path.join(ROOT, "packaging", "bin", "aria2c.exe")
 if os.path.isfile(aria2):
-    binaries.append((aria2, "bin"))          # found by odm.app.config.find_aria2()
+    # As DATA, not a PyInstaller "binary": it is a standalone program, so no dependency analysis or
+    # rewriting is wanted; copied byte-for-byte. Found by odm.app.config.find_aria2().
+    datas.append((aria2, "bin"))
+elif os.environ.get("ODM_REQUIRE_ARIA2") == "1":
+    raise SystemExit("aria2c not found to bundle (packaging/bin/aria2c.exe) - refusing to build a broken package")
 else:
     print("WARNING: aria2c not bundled (set ODM_BUNDLE_ARIA2 or put packaging/bin/aria2c.exe)")
 

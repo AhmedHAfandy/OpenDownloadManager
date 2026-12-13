@@ -1,0 +1,135 @@
+# Phase 1.2 - REAL test results, LINUX (Ubuntu 24.04 sandbox), run from a clean unpack of the release draft
+# aria2 1.37.0, Python 3.12.3, PySide6 6.12.1, 2026-12-13
+# command: QT_QPA_PLATFORM=offscreen python -m pytest -v -W default
+# the 'asyncio_default_fixture_loop_scope' warning comes from a pytest-asyncio plugin installed in this sandbox, not from the project
+
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python3
+rootdir: /tmp/clean/OpenDownloadManager
+configfile: pytest.ini
+testpaths: tests
+collecting ... collected 104 items
+tests/integration/test_engine.py::test_engine_connects_and_reports_version PASSED [  0%]
+tests/integration/test_engine.py::test_wrong_rpc_secret_is_rejected PASSED [  1%]
+tests/integration/test_engine.py::test_rpc_client_refuses_non_loopback_host PASSED [  2%]
+tests/integration/test_engine.py::test_rpc_listens_on_loopback_only PASSED [  3%]
+tests/integration/test_engine.py::test_secret_is_not_on_the_command_line PASSED [  4%]
+tests/integration/test_engine.py::test_secret_file_removed_on_stop PASSED [  5%]
+tests/integration/test_engine.py::test_multi_connection_download_matches_sha256 PASSED [  6%]
+tests/integration/test_engine.py::test_server_without_range_support_uses_single_connection_and_stays_intact PASSED [  7%]
+tests/integration/test_engine.py::test_pause_stops_progress_and_resume_finishes_intact PASSED [  8%]
+tests/integration/test_engine.py::test_http_404_is_reported_as_error PASSED [  9%]
+tests/integration/test_engine.py::test_connection_refused_is_an_error PASSED [ 10%]
+tests/integration/test_engine.py::test_connection_dropped_midway_is_retried_and_file_is_correct PASSED [ 11%]
+tests/integration/test_engine.py::test_operations_fail_cleanly_when_engine_is_stopped PASSED [ 12%]
+tests/integration/test_manager.py::test_add_download_completes_and_is_recorded PASSED [ 13%]
+tests/integration/test_manager.py::test_invalid_url_is_rejected_with_reason PASSED [ 14%]
+tests/integration/test_manager.py::test_duplicate_link_detected_then_redownload_keeps_both_files PASSED [ 15%]
+tests/integration/test_manager.py::test_existing_file_is_never_overwritten PASSED [ 16%]
+tests/integration/test_manager.py::test_arabic_and_spaces_in_names PASSED [ 17%]
+tests/integration/test_manager.py::test_path_traversal_in_requested_name_is_neutralised PASSED [ 18%]
+tests/integration/test_manager.py::test_pause_and_resume_via_manager PASSED [ 19%]
+tests/integration/test_manager.py::test_failure_is_recorded_with_friendly_message_and_retry_succeeds PASSED [ 20%]
+tests/integration/test_manager.py::test_dns_failure_message PASSED       [ 21%]
+tests/integration/test_manager.py::test_cancel_removes_partial_but_keeps_completed_files PASSED [ 22%]
+tests/integration/test_manager.py::test_cannot_remove_record_of_active_download PASSED [ 23%]
+tests/integration/test_manager.py::test_add_paused_then_resume PASSED    [ 24%]
+tests/integration/test_manager.py::test_restore_after_program_restart_resumes_instead_of_restarting PASSED [ 25%]
+tests/integration/test_manager.py::test_engine_crash_is_detected_and_download_still_correct PASSED [ 25%]
+tests/integration/test_manager.py::test_pause_all_resume_all PASSED      [ 26%]
+tests/integration/test_ui.py::test_add_dialog_validation_shows_reason PASSED [ 27%]
+tests/integration/test_ui.py::test_window_shows_download_progress_and_completion PASSED [ 28%]
+tests/integration/test_ui.py::test_window_shows_failure_reason PASSED    [ 29%]
+tests/integration/test_unicode_paths.py::test_arabic_data_dir_download_dir_and_requested_name PASSED [ 30%]
+tests/integration/test_unicode_paths.py::test_overlong_requested_name_is_shortened_not_failed PASSED [ 31%]
+tests/integration/test_unicode_paths.py::test_long_names_really_download_with_correct_content[arabic_400_chars] PASSED [ 32%]
+tests/integration/test_unicode_paths.py::test_long_names_really_download_with_correct_content[english_long_pdf] PASSED [ 33%]
+tests/integration/test_unicode_paths.py::test_long_names_really_download_with_correct_content[spaces_long_zip] PASSED [ 34%]
+tests/integration/test_unicode_paths.py::test_long_names_really_download_with_correct_content[arabic_multipart_ext] PASSED [ 35%]
+tests/unit/test_db.py::test_schema_and_integrity PASSED                  [ 36%]
+tests/unit/test_db.py::test_insert_get_update_delete PASSED              [ 37%]
+tests/unit/test_db.py::test_unknown_column_rejected PASSED               [ 38%]
+tests/unit/test_db.py::test_persists_across_reopen_and_migration_is_idempotent PASSED [ 39%]
+tests/unit/test_db.py::test_newer_schema_refused PASSED                  [ 40%]
+tests/unit/test_db.py::test_one_corrupt_row_does_not_hide_the_others PASSED [ 41%]
+tests/unit/test_db.py::test_filter_by_status PASSED                      [ 42%]
+tests/unit/test_db.py::test_error_log_bounded_and_recent PASSED          [ 43%]
+tests/unit/test_instance.py::test_second_instance_is_refused_until_the_first_releases PASSED [ 44%]
+tests/unit/test_misc.py::test_format PASSED                              [ 45%]
+tests/unit/test_misc.py::test_categories PASSED                          [ 46%]
+tests/unit/test_misc.py::test_friendly_errors_do_not_leak_raw_text PASSED [ 47%]
+tests/unit/test_misc.py::test_task_progress_eta PASSED                   [ 48%]
+tests/unit/test_misc.py::test_friendly_error_reads_engine_text_for_code_1 PASSED [ 49%]
+tests/unit/test_misc.py::test_windows_style_engine_messages_are_mapped PASSED [ 50%]
+tests/unit/test_name_limits.py::test_every_limit_is_respected_and_extension_survives[arabic_400] PASSED [ 50%]
+tests/unit/test_name_limits.py::test_every_limit_is_respected_and_extension_survives[english_400_pdf] PASSED [ 51%]
+tests/unit/test_name_limits.py::test_every_limit_is_respected_and_extension_survives[spaces] PASSED [ 52%]
+tests/unit/test_name_limits.py::test_every_limit_is_respected_and_extension_survives[arabic_spaces_multi_ext] PASSED [ 53%]
+tests/unit/test_name_limits.py::test_every_limit_is_respected_and_extension_survives[emoji_surrogates] PASSED [ 54%]
+tests/unit/test_name_limits.py::test_every_limit_is_respected_and_extension_survives[mixed_rtl_ltr] PASSED [ 55%]
+tests/unit/test_name_limits.py::test_short_names_are_left_alone PASSED   [ 56%]
+tests/unit/test_name_limits.py::test_windows_limits_depend_on_the_folder_length PASSED [ 57%]
+tests/unit/test_name_limits.py::test_folder_that_leaves_no_room_is_refused_with_a_clear_message PASSED [ 58%]
+tests/unit/test_name_limits.py::test_filesystem_with_a_small_name_limit_is_honoured PASSED [ 59%]
+tests/unit/test_name_limits.py::test_engine_paths_with_mixed_separators_are_normalised_for_windows PASSED [ 60%]
+tests/unit/test_name_pipeline.py::test_name_sent_to_engine_equals_stored_name_and_fits[name0-.bin] PASSED [ 61%]
+tests/unit/test_name_pipeline.py::test_name_sent_to_engine_equals_stored_name_and_fits[name1-.pdf] PASSED [ 62%]
+tests/unit/test_name_pipeline.py::test_name_sent_to_engine_equals_stored_name_and_fits[name2-.zip] PASSED [ 63%]
+tests/unit/test_name_pipeline.py::test_name_sent_to_engine_equals_stored_name_and_fits[name3-.tar.gz] PASSED [ 64%]
+tests/unit/test_paths.py::test_sanitize[report.pdf-report.pdf] PASSED    [ 65%]
+tests/unit/test_paths.py::test_sanitize[../../etc/passwd-passwd] PASSED  [ 66%]
+tests/unit/test_paths.py::test_sanitize[..\\..\\windows\\system32\\evil.dll-evil.dll] PASSED [ 67%]
+tests/unit/test_paths.py::test_sanitize[a/b/c.txt-c.txt] PASSED          [ 68%]
+tests/unit/test_paths.py::test_sanitize[..-download] PASSED              [ 69%]
+tests/unit/test_paths.py::test_sanitize[-download] PASSED                [ 70%]
+tests/unit/test_paths.py::test_sanitize[   ...  -download] PASSED        [ 71%]
+tests/unit/test_paths.py::test_sanitize[na<me>:x|y?.zip-na_me__x_y_.zip] PASSED [ 72%]
+tests/unit/test_paths.py::test_sanitize[CON-_CON] PASSED                 [ 73%]
+tests/unit/test_paths.py::test_sanitize[nul.txt-_nul.txt] PASSED         [ 74%]
+tests/unit/test_paths.py::test_sanitize[\u0645\u0644\u0641 \u0627\u062e\u062a\u0628\u0627\u0631.bin-\u0645\u0644\u0641 \u0627\u062e\u062a\u0628\u0627\u0631.bin] PASSED [ 75%]
+tests/unit/test_paths.py::test_sanitize[file with spaces.zip-file with spaces.zip] PASSED [ 75%]
+tests/unit/test_paths.py::test_sanitize[trailing.dot.-trailing.dot] PASSED [ 76%]
+tests/unit/test_paths.py::test_sanitize_never_contains_separator_or_dotdot PASSED [ 77%]
+tests/unit/test_paths.py::test_sanitize_length_limit_keeps_extension PASSED [ 78%]
+tests/unit/test_paths.py::test_guess_filename PASSED                     [ 79%]
+tests/unit/test_paths.py::test_ensure_within PASSED                      [ 80%]
+tests/unit/test_paths.py::test_bidi_override_characters_are_removed PASSED [ 81%]
+tests/unit/test_paths.py::test_fit_name_respects_path_limit_and_keeps_extension PASSED [ 82%]
+tests/unit/test_paths.py::test_remove_with_retry PASSED                  [ 83%]
+tests/unit/test_paths.py::test_names_are_capped_in_utf8_bytes_too PASSED [ 84%]
+tests/unit/test_urlcheck.py::test_valid[http://a.com/f.zip] PASSED       [ 85%]
+tests/unit/test_urlcheck.py::test_valid[https://a.com:8443/x?y=1] PASSED [ 86%]
+tests/unit/test_urlcheck.py::test_valid[ftp://h/f] PASSED                [ 87%]
+tests/unit/test_urlcheck.py::test_valid[sftp://h/f] PASSED               [ 88%]
+tests/unit/test_urlcheck.py::test_valid[http://127.0.0.1:8080/data/10] PASSED [ 89%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[-empty] PASSED      [ 90%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[   -empty] PASSED   [ 91%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[example.com/file-no_scheme] PASSED [ 92%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[file:///etc/passwd-scheme] PASSED [ 93%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[javascript:alert(1)-scheme] PASSED [ 94%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[http://-no_host] PASSED [ 95%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[http://a.com:99999/x-malformed] PASSED [ 96%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[http://a.com/a b-whitespace] PASSED [ 97%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[http://a.com/\x00x-whitespace] PASSED [ 98%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[url9-too_long] PASSED [ 99%]
+tests/unit/test_urlcheck.py::test_redact_removes_secrets PASSED          [100%]
+======================= 104 passed in 185.84s (0:03:05) ========================
+
+==================================================================================================
+WINDOWS - NOT EXECUTED BY THE AUTHOR OF THIS FILE
+==================================================================================================
+I have no Windows machine or runner. Nothing below is a result I obtained.
+
+Reported by the project owner for the PREVIOUS code (before this fix), from their GitHub CI, unverified by me:
+  Windows: 74 passed, 4 failed, 2 skipped
+    - 3 failures: path comparison with different separators (fixed in the tests + paths normalised in code)
+    - 1 failure : long Arabic requested name (fixed by the central name limiter)
+    - 2 skipped : the two tests marked "linux only" because they read /proc:
+                  test_rpc_listens_on_loopback_only, test_secret_is_not_on_the_command_line
+                  => on Windows, "RPC listens on loopback only" and "secret is not on the command line"
+                     are NOT verified by any test (known coverage gap, not hidden).
+  Linux  : 79 passed, 1 failed (test_overlong_requested_name_is_shortened_not_failed)
+
+TO BE FILLED IN after running CI on Phase 1.2 (Actions > CI > Run workflow; artifacts test-results-windows / -linux):
+  Windows: ___ passed, ___ failed, ___ skipped        Linux: ___ passed, ___ failed, ___ skipped
+  The "Verify this checkout matches the release" step must print OK before the tests start.
