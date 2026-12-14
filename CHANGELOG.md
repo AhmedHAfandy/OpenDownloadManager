@@ -30,3 +30,9 @@
 - Test bug (not a program bug): `monkeypatch.setattr(os, "pathconf", ...)` fails on Windows because `os.pathconf` does not exist there. The production call was already guarded.
 - Code hardening: the file-system probe is now an isolated function `_fs_name_max()` that uses `getattr(os, "pathconf", None)`, falls back to 255 on any error or nonsensical value (0, negative, non-int) and never lets a name shrink below 32 bytes.
 - Tests: the small-limit simulation patches OUR probe (identical on both OSes); new tests for missing `os.pathconf`, probe errors/odd values, Unix rules forced on any OS, and a no-simulation test that creates the real files (name, `.aria2`, `.1`) on the host file system.
+
+## 0.1.3 (workflow maintenance, program code unchanged)
+- CI: `actions/checkout` v4 -> v7 and `actions/setup-python` v5 -> v7 (both run on Node 24; Node 20 is being retired by GitHub). Still pinned by commit SHA. No change to Python 3.12, dependencies or tests.
+
+## 0.1.3 (workflow maintenance #2, program code unchanged)
+- CI: `actions/upload-artifact` v4 -> v7 and `softprops/action-gh-release` v2 -> v3 (both Node 24), still pinned by commit SHA. All four actions used by the workflows now run on Node 24 (verified from `action.yml` at each pinned SHA). No input we use was removed or renamed; no action outputs are consumed.
