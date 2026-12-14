@@ -55,3 +55,10 @@ git push -u origin main
 - **Build ينتهي بـ aria2 checksum mismatch:** غيّر الإصدار/البصمة؛ لا تتجاوز هذا الفحص.
 - **missing from bundle:** أرسل لي السجل لأعدّل ملف PyInstaller.
 - **SmartScreen عند التشغيل:** طبيعي لبرنامج غير موقَّع؛ More info ← Run anyway.
+
+---
+## تنبيه مهم: مجلد `.github` المخفي قد لا يُرفع (أُضيف في 1.3.3)
+في الجولات السابقة بقيت ملفات workflow القديمة في المستودع بينما حُدِّث باقي الكود. ملفات `.github/workflows` هي التي تحدد ما يُشغَّل على GitHub؛ إن لم تُستبدل فستظل التحذيرات والنسخ القديمة تظهر مهما حدّثنا الأرشيف.
+- بعد كل رفع نفّذ في نسخة مستنسخة: `python scripts/check_workflows.py --rev origin/main` (أو بدون `--rev` للملفات المحلية). يجب أن تكون النتيجة `RESULT: every action is the expected SHA-pinned version.`
+- إن لم يكن عندك git: أنشئ/حرّر الملفين من واجهة GitHub (Add file → Create new file، الاسم `.github/workflows/ci.yml`) والصق المحتوى من الملفين المرفقين.
+- افتح الملف على GitHub وتأكد بعينك أن أسطر `uses:` تحوي SHA طويلًا لا `@v4`.

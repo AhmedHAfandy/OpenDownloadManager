@@ -36,3 +36,8 @@
 
 ## 0.1.3 (workflow maintenance #2, program code unchanged)
 - CI: `actions/upload-artifact` v4 -> v7 and `softprops/action-gh-release` v2 -> v3 (both Node 24), still pinned by commit SHA. All four actions used by the workflows now run on Node 24 (verified from `action.yml` at each pinned SHA). No input we use was removed or renamed; no action outputs are consumed.
+
+## 0.1.3 (delivery fix 1.3.3, nothing in the program or workflows changed)
+- Investigation: the 1.3.2 archive does contain the four SHA-pinned Node 24 actions; the old tag-form versions the owner saw match the 1.0 workflows exactly (only `v0.1.0-phase1` uses `@v4/@v5/@v2`), so the repository most likely kept the 1.0 `.github/workflows` (hidden folder not overwritten). Not provable without access to the repository.
+- New `scripts/check_workflows.py [--rev REV]`: lists every `uses:` of the workflow files on disk or in a git revision and exits 1 unless each one is the expected pinned version. Tooling only; the program and tests are untouched.
+- Guide: warning about the hidden `.github` folder + a verification step; report `docs/PHASE1.3.3_REPORT.md` with the literal final workflow files.
