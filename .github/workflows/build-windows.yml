@@ -55,29 +55,41 @@ jobs:
           Get-ChildItem $root -Recurse -File | Measure-Object Length -Sum | ForEach-Object { "bundle: $($_.Count) files, $([math]::Round($_.Sum/1MB)) MB" }
           if ($missing) { throw "missing from bundle: $($missing -join ', ')" }
 
+      - name: Stage the two payloads (Portable and Installed) from the neutral build
+        shell: pwsh
+        run: |
+          # The neutral build has NO marker. Each payload gets exactly one marker, so the program always knows its mode.
+          foreach ($m in @(@{n="portable"; f="odm-portable.json"}, @{n="installed"; f="odm-installed.json"})) {
+            $target = Join-Path $PWD "stage\$($m.n)\OpenDownloadManager"
+            New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
+            Copy-Item dist\OpenDownloadManager $target -Recurse
+            [System.IO.File]::WriteAllText((Join-Path $target $m.f), ('{"mode":"' + $m.n + '","format":1}'))
+          }
+          Get-ChildItem stage -Recurse -Filter "odm-*.json" | ForEach-Object { "$($_.FullName): $(Get-Content $_.FullName)" }
+
+      - name: Portable zip (built from the clean staged folder, before anything is run)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist-out | Out-Null
+          Compress-Archive -Path stage\portable\OpenDownloadManager -DestinationPath dist-out\OpenDownloadManager-Portable.zip
+
       - name: Smoke-test the packaged exe WITHOUT Python on PATH
         shell: pwsh
         run: |
+          # run a COPY, so the staged folders stay free of Data/ and Downloads/
+          $copy = Join-Path $env:RUNNER_TEMP "smoke-portable"
+          Copy-Item stage\portable\OpenDownloadManager $copy -Recurse
           # strip every directory that contains python / pip / git from PATH, as on a clean user PC
           $clean = ($env:PATH -split ';' | Where-Object { $_ -and -not (Test-Path (Join-Path $_ 'python.exe')) -and -not (Test-Path (Join-Path $_ 'git.exe')) }) -join ';'
           $env:PATH = $clean; Remove-Item Env:PYTHONPATH, Env:PYTHONHOME -ErrorAction SilentlyContinue
           if (Get-Command python -ErrorAction SilentlyContinue) { throw "python is still on PATH; the check would be meaningless" }
-          $p = Start-Process dist\OpenDownloadManager\OpenDownloadManager.exe -ArgumentList "--gui-smoke","--out","$PWD\smoke.json" -Wait -PassThru
+          $p = Start-Process "$copy\OpenDownloadManager.exe" -ArgumentList "--gui-smoke","--out","$PWD\smoke.json" -Wait -PassThru
           Get-Content smoke.json
           if ($p.ExitCode -ne 0) { throw "gui-smoke failed with exit code $($p.ExitCode)" }
+          $j = Get-Content smoke.json | ConvertFrom-Json
+          if ($j.mode -ne 'portable') { throw "expected portable mode, got $($j.mode)" }
 
-      - name: Portable zip
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force dist-out | Out-Null
-          Compress-Archive -Path dist\OpenDownloadManager -DestinationPath dist-out\OpenDownloadManager-Portable.zip
-          # prove the zip is usable: unpack elsewhere and run it
-          Expand-Archive dist-out\OpenDownloadManager-Portable.zip -DestinationPath "$env:RUNNER_TEMP\portable"
-          $p = Start-Process "$env:RUNNER_TEMP\portable\OpenDownloadManager\OpenDownloadManager.exe" -ArgumentList "--selftest","--out","$env:RUNNER_TEMP\portable.json" -Wait -PassThru
-          Get-Content "$env:RUNNER_TEMP\portable.json"
-          if ($p.ExitCode -ne 0) { throw "portable selftest failed" }
-
-      - name: Installer (Inno Setup)
+      - name: Installer (Inno Setup, built from the staged Installed payload)
         shell: pwsh
         run: |
           $iscc = @("C:\Program Files (x86)\Inno Setup 6\ISCC.exe","C:\Program Files\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
@@ -87,18 +99,39 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
           Copy-Item dist-installer\OpenDownloadManager-Setup.exe dist-out\
 
-      - name: Smoke-test the installer (silent install, run, uninstall)
+      - name: Install Setup silently and smoke-test it
         shell: pwsh
         run: |
           $dir = "$env:RUNNER_TEMP\odm install"   # a path WITH a space, like "Program Files"
           $i = Start-Process dist-out\OpenDownloadManager-Setup.exe -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR=`"$dir`"" -Wait -PassThru
           if ($i.ExitCode -ne 0) { throw "installer exit code $($i.ExitCode)" }
+          $fakeLocal = Join-Path $env:RUNNER_TEMP "fake-local-setup"
+          $env:LOCALAPPDATA = $fakeLocal     # the installed program must not touch the runner's real profile
           $p = Start-Process "$dir\OpenDownloadManager.exe" -ArgumentList "--selftest","--out","$env:RUNNER_TEMP\st2.json" -Wait -PassThru
           Get-Content "$env:RUNNER_TEMP\st2.json"
           if ($p.ExitCode -ne 0) { throw "installed selftest failed" }
-          $u = Start-Process "$dir\unins000.exe" -ArgumentList "/VERYSILENT" -Wait -PassThru
-          Start-Sleep 2
-          if (Test-Path "$dir\OpenDownloadManager.exe") { throw "uninstall left the program behind" }
+          $j = Get-Content "$env:RUNNER_TEMP\st2.json" | ConvertFrom-Json
+          if ($j.mode -ne 'installed') { throw "expected installed mode, got $($j.mode)" }
+          if (-not $j.data_dir.StartsWith($fakeLocal)) { throw "installed data dir is not under LOCALAPPDATA: $($j.data_dir)" }
+
+      - name: Executable isolation checks (the real exes from the Portable ZIP and from the Setup install)
+        shell: pwsh
+        run: |
+          $zipDir = Join-Path $env:RUNNER_TEMP "portable-zip"
+          Expand-Archive dist-out\OpenDownloadManager-Portable.zip -DestinationPath $zipDir
+          python scripts\exe_isolation_check.py --portable-dir "$zipDir\OpenDownloadManager" --installed-dir "$env:RUNNER_TEMP\odm install" --portable-zip dist-out\OpenDownloadManager-Portable.zip --report dist-out\exe-isolation-windows.json
+          if ($LASTEXITCODE -ne 0) { throw "exe isolation checks failed" }
+
+      - name: Uninstall and verify removal
+        if: always()
+        shell: pwsh
+        run: |
+          $dir = "$env:RUNNER_TEMP\odm install"
+          if (Test-Path "$dir\unins000.exe") {
+            Start-Process "$dir\unins000.exe" -ArgumentList "/VERYSILENT" -Wait | Out-Null
+            Start-Sleep 2
+            if (Test-Path "$dir\OpenDownloadManager.exe") { throw "uninstall left the program behind" }
+          }
 
       - name: Source archive and checksums
         shell: pwsh
