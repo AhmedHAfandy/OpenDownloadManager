@@ -1,0 +1,233 @@
+# REAL test results, LINUX (Ubuntu 24.04 sandbox), from a clean unpack of the release draft, version 0.1.4
+# aria2 1.37.0, Python 3.12.3, PySide6 6.12.1, 2026-12-15
+# run in two parts because of a per-command time limit of the sandbox: part A = everything except test_portable_isolation.py, part B = test_portable_isolation.py
+# command: QT_QPA_PLATFORM=offscreen python -m pytest -v -W default [--ignore=tests/integration/test_portable_isolation.py]
+
+===== PART A =====
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python3
+rootdir: /tmp/clean/OpenDownloadManager
+configfile: pytest.ini
+testpaths: tests
+collecting ... collected 140 items
+tests/integration/test_engine.py::test_engine_connects_and_reports_version PASSED [  0%]
+tests/integration/test_engine.py::test_wrong_rpc_secret_is_rejected PASSED [  1%]
+tests/integration/test_engine.py::test_rpc_client_refuses_non_loopback_host PASSED [  2%]
+tests/integration/test_engine.py::test_rpc_listens_on_loopback_only PASSED [  2%]
+tests/integration/test_engine.py::test_secret_is_not_on_the_command_line PASSED [  3%]
+tests/integration/test_engine.py::test_secret_file_removed_on_stop PASSED [  4%]
+tests/integration/test_engine.py::test_multi_connection_download_matches_sha256 PASSED [  5%]
+tests/integration/test_engine.py::test_server_without_range_support_uses_single_connection_and_stays_intact PASSED [  5%]
+tests/integration/test_engine.py::test_pause_stops_progress_and_resume_finishes_intact PASSED [  6%]
+tests/integration/test_engine.py::test_http_404_is_reported_as_error PASSED [  7%]
+tests/integration/test_engine.py::test_connection_refused_is_an_error PASSED [  7%]
+tests/integration/test_engine.py::test_connection_dropped_midway_is_retried_and_file_is_correct PASSED [  8%]
+tests/integration/test_engine.py::test_operations_fail_cleanly_when_engine_is_stopped PASSED [  9%]
+tests/integration/test_manager.py::test_add_download_completes_and_is_recorded PASSED [ 10%]
+tests/integration/test_manager.py::test_invalid_url_is_rejected_with_reason PASSED [ 10%]
+tests/integration/test_manager.py::test_duplicate_link_detected_then_redownload_keeps_both_files PASSED [ 11%]
+tests/integration/test_manager.py::test_existing_file_is_never_overwritten PASSED [ 12%]
+tests/integration/test_manager.py::test_arabic_and_spaces_in_names PASSED [ 12%]
+tests/integration/test_manager.py::test_path_traversal_in_requested_name_is_neutralised PASSED [ 13%]
+tests/integration/test_manager.py::test_pause_and_resume_via_manager PASSED [ 14%]
+tests/integration/test_manager.py::test_failure_is_recorded_with_friendly_message_and_retry_succeeds PASSED [ 15%]
+tests/integration/test_manager.py::test_dns_failure_message PASSED       [ 15%]
+tests/integration/test_manager.py::test_cancel_removes_partial_but_keeps_completed_files PASSED [ 16%]
+tests/integration/test_manager.py::test_cannot_remove_record_of_active_download PASSED [ 17%]
+tests/integration/test_manager.py::test_add_paused_then_resume PASSED    [ 17%]
+tests/integration/test_manager.py::test_restore_after_program_restart_resumes_instead_of_restarting PASSED [ 18%]
+tests/integration/test_manager.py::test_engine_crash_is_detected_and_download_still_correct PASSED [ 19%]
+tests/integration/test_manager.py::test_pause_all_resume_all PASSED      [ 20%]
+tests/integration/test_ui.py::test_add_dialog_validation_shows_reason PASSED [ 20%]
+tests/integration/test_ui.py::test_window_shows_download_progress_and_completion PASSED [ 21%]
+tests/integration/test_ui.py::test_window_shows_failure_reason PASSED    [ 22%]
+tests/integration/test_unicode_paths.py::test_arabic_data_dir_download_dir_and_requested_name PASSED [ 22%]
+tests/integration/test_unicode_paths.py::test_overlong_requested_name_is_shortened_not_failed PASSED [ 23%]
+tests/integration/test_unicode_paths.py::test_long_names_really_download_with_correct_content[arabic_400_chars] PASSED [ 24%]
+tests/integration/test_unicode_paths.py::test_long_names_really_download_with_correct_content[english_long_pdf] PASSED [ 25%]
+tests/integration/test_unicode_paths.py::test_long_names_really_download_with_correct_content[spaces_long_zip] PASSED [ 25%]
+tests/integration/test_unicode_paths.py::test_long_names_really_download_with_correct_content[arabic_multipart_ext] PASSED [ 26%]
+tests/unit/test_db.py::test_schema_and_integrity PASSED                  [ 27%]
+tests/unit/test_db.py::test_insert_get_update_delete PASSED              [ 27%]
+tests/unit/test_db.py::test_unknown_column_rejected PASSED               [ 28%]
+tests/unit/test_db.py::test_persists_across_reopen_and_migration_is_idempotent PASSED [ 29%]
+tests/unit/test_db.py::test_newer_schema_refused PASSED                  [ 30%]
+tests/unit/test_db.py::test_one_corrupt_row_does_not_hide_the_others PASSED [ 30%]
+tests/unit/test_db.py::test_filter_by_status PASSED                      [ 31%]
+tests/unit/test_db.py::test_error_log_bounded_and_recent PASSED          [ 32%]
+tests/unit/test_instance.py::test_second_instance_is_refused_until_the_first_releases PASSED [ 32%]
+tests/unit/test_layout.py::test_portable_marker_gives_portable_layout_next_to_the_exe PASSED [ 33%]
+tests/unit/test_layout.py::test_installed_marker_keeps_the_existing_localappdata_folder PASSED [ 34%]
+tests/unit/test_layout.py::test_installed_falls_back_to_appdata_only_like_before PASSED [ 35%]
+tests/unit/test_layout.py::test_both_markers_refuse_to_start PASSED      [ 35%]
+tests/unit/test_layout.py::test_no_marker_refuses_to_start_and_does_not_guess PASSED [ 36%]
+tests/unit/test_layout.py::test_damaged_or_mismatched_marker_refuses[p-{not json] PASSED [ 37%]
+tests/unit/test_layout.py::test_damaged_or_mismatched_marker_refuses[p-] PASSED [ 37%]
+tests/unit/test_layout.py::test_damaged_or_mismatched_marker_refuses[p-[]] PASSED [ 38%]
+tests/unit/test_layout.py::test_damaged_or_mismatched_marker_refuses[p-{"mode": "installed"}] PASSED [ 39%]
+tests/unit/test_layout.py::test_damaged_or_mismatched_marker_refuses[i-{] PASSED [ 40%]
+tests/unit/test_layout.py::test_damaged_or_mismatched_marker_refuses[i-{"mode": "portable"}] PASSED [ 40%]
+tests/unit/test_layout.py::test_the_mode_never_depends_on_file_or_folder_names PASSED [ 41%]
+tests/unit/test_layout.py::test_packaged_program_refuses_data_dir_and_ignores_the_env_override PASSED [ 42%]
+tests/unit/test_layout.py::test_development_runs_keep_the_overrides PASSED [ 42%]
+tests/unit/test_layout.py::test_prepare_creates_portable_folders PASSED  [ 43%]
+tests/unit/test_layout.py::test_unwritable_portable_folder_stops_and_never_uses_another_folder PASSED [ 44%]
+tests/unit/test_misc.py::test_format PASSED                              [ 45%]
+tests/unit/test_misc.py::test_categories PASSED                          [ 45%]
+tests/unit/test_misc.py::test_friendly_errors_do_not_leak_raw_text PASSED [ 46%]
+tests/unit/test_misc.py::test_task_progress_eta PASSED                   [ 47%]
+tests/unit/test_misc.py::test_friendly_error_reads_engine_text_for_code_1 PASSED [ 47%]
+tests/unit/test_misc.py::test_windows_style_engine_messages_are_mapped PASSED [ 48%]
+tests/unit/test_name_limits.py::test_every_limit_is_respected_and_extension_survives[arabic_400] PASSED [ 49%]
+tests/unit/test_name_limits.py::test_every_limit_is_respected_and_extension_survives[english_400_pdf] PASSED [ 50%]
+tests/unit/test_name_limits.py::test_every_limit_is_respected_and_extension_survives[spaces] PASSED [ 50%]
+tests/unit/test_name_limits.py::test_every_limit_is_respected_and_extension_survives[arabic_spaces_multi_ext] PASSED [ 51%]
+tests/unit/test_name_limits.py::test_every_limit_is_respected_and_extension_survives[emoji_surrogates] PASSED [ 52%]
+tests/unit/test_name_limits.py::test_every_limit_is_respected_and_extension_survives[mixed_rtl_ltr] PASSED [ 52%]
+tests/unit/test_name_limits.py::test_short_names_are_left_alone PASSED   [ 53%]
+tests/unit/test_name_limits.py::test_windows_limits_depend_on_the_folder_length PASSED [ 54%]
+tests/unit/test_name_limits.py::test_folder_that_leaves_no_room_is_refused_with_a_clear_message PASSED [ 55%]
+tests/unit/test_name_limits.py::test_filesystem_with_a_small_name_limit_is_honoured PASSED [ 55%]
+tests/unit/test_name_limits.py::test_probe_result_is_used_by_fit_name_on_unix_rules PASSED [ 56%]
+tests/unit/test_name_limits.py::test_nonsensical_probe_values_fall_back_to_the_default[0] PASSED [ 57%]
+tests/unit/test_name_limits.py::test_nonsensical_probe_values_fall_back_to_the_default[-1] PASSED [ 57%]
+tests/unit/test_name_limits.py::test_nonsensical_probe_values_fall_back_to_the_default[7] PASSED [ 58%]
+tests/unit/test_name_limits.py::test_nonsensical_probe_values_fall_back_to_the_default[None] PASSED [ 59%]
+tests/unit/test_name_limits.py::test_nonsensical_probe_values_fall_back_to_the_default[x] PASSED [ 60%]
+tests/unit/test_name_limits.py::test_probe_errors_fall_back_to_the_default PASSED [ 60%]
+tests/unit/test_name_limits.py::test_program_works_when_os_pathconf_does_not_exist PASSED [ 61%]
+tests/unit/test_name_limits.py::test_the_real_file_system_accepts_the_shortened_names[arabic_400] PASSED [ 62%]
+tests/unit/test_name_limits.py::test_the_real_file_system_accepts_the_shortened_names[english_400_pdf] PASSED [ 62%]
+tests/unit/test_name_limits.py::test_the_real_file_system_accepts_the_shortened_names[arabic_spaces_multi_ext] PASSED [ 63%]
+tests/unit/test_name_limits.py::test_engine_paths_with_mixed_separators_are_normalised_for_windows PASSED [ 64%]
+tests/unit/test_name_pipeline.py::test_name_sent_to_engine_equals_stored_name_and_fits[name0-.bin] PASSED [ 65%]
+tests/unit/test_name_pipeline.py::test_name_sent_to_engine_equals_stored_name_and_fits[name1-.pdf] PASSED [ 65%]
+tests/unit/test_name_pipeline.py::test_name_sent_to_engine_equals_stored_name_and_fits[name2-.zip] PASSED [ 66%]
+tests/unit/test_name_pipeline.py::test_name_sent_to_engine_equals_stored_name_and_fits[name3-.tar.gz] PASSED [ 67%]
+tests/unit/test_paths.py::test_sanitize[report.pdf-report.pdf] PASSED    [ 67%]
+tests/unit/test_paths.py::test_sanitize[../../etc/passwd-passwd] PASSED  [ 68%]
+tests/unit/test_paths.py::test_sanitize[..\\..\\windows\\system32\\evil.dll-evil.dll] PASSED [ 69%]
+tests/unit/test_paths.py::test_sanitize[a/b/c.txt-c.txt] PASSED          [ 70%]
+tests/unit/test_paths.py::test_sanitize[..-download] PASSED              [ 70%]
+tests/unit/test_paths.py::test_sanitize[-download] PASSED                [ 71%]
+tests/unit/test_paths.py::test_sanitize[   ...  -download] PASSED        [ 72%]
+tests/unit/test_paths.py::test_sanitize[na<me>:x|y?.zip-na_me__x_y_.zip] PASSED [ 72%]
+tests/unit/test_paths.py::test_sanitize[CON-_CON] PASSED                 [ 73%]
+tests/unit/test_paths.py::test_sanitize[nul.txt-_nul.txt] PASSED         [ 74%]
+tests/unit/test_paths.py::test_sanitize[\u0645\u0644\u0641 \u0627\u062e\u062a\u0628\u0627\u0631.bin-\u0645\u0644\u0641 \u0627\u062e\u062a\u0628\u0627\u0631.bin] PASSED [ 75%]
+tests/unit/test_paths.py::test_sanitize[file with spaces.zip-file with spaces.zip] PASSED [ 75%]
+tests/unit/test_paths.py::test_sanitize[trailing.dot.-trailing.dot] PASSED [ 76%]
+tests/unit/test_paths.py::test_sanitize_never_contains_separator_or_dotdot PASSED [ 77%]
+tests/unit/test_paths.py::test_sanitize_length_limit_keeps_extension PASSED [ 77%]
+tests/unit/test_paths.py::test_guess_filename PASSED                     [ 78%]
+tests/unit/test_paths.py::test_ensure_within PASSED                      [ 79%]
+tests/unit/test_paths.py::test_bidi_override_characters_are_removed PASSED [ 80%]
+tests/unit/test_paths.py::test_fit_name_respects_path_limit_and_keeps_extension PASSED [ 80%]
+tests/unit/test_paths.py::test_remove_with_retry PASSED                  [ 81%]
+tests/unit/test_paths.py::test_names_are_capped_in_utf8_bytes_too PASSED [ 82%]
+tests/unit/test_portable_paths.py::test_map_path_windows_flavour_is_case_insensitive_and_keeps_inner_case PASSED [ 82%]
+tests/unit/test_portable_paths.py::test_map_path_respects_folder_boundaries_and_external_paths PASSED [ 83%]
+tests/unit/test_portable_paths.py::test_map_path_posix_flavour PASSED    [ 84%]
+tests/unit/test_portable_paths.py::test_same_root PASSED                 [ 85%]
+tests/unit/test_portable_paths.py::test_first_run_records_the_root_and_changes_nothing PASSED [ 85%]
+tests/unit/test_portable_paths.py::test_unchanged_root_makes_no_backup_and_no_changes PASSED [ 86%]
+tests/unit/test_portable_paths.py::test_moved_root_backs_up_then_rewrites_only_inside_paths PASSED [ 87%]
+tests/unit/test_portable_paths.py::test_rewrite_is_atomic_an_error_midway_changes_nothing PASSED [ 87%]
+tests/unit/test_portable_paths.py::test_failed_backup_aborts_before_any_change PASSED [ 88%]
+tests/unit/test_urlcheck.py::test_valid[http://a.com/f.zip] PASSED       [ 89%]
+tests/unit/test_urlcheck.py::test_valid[https://a.com:8443/x?y=1] PASSED [ 90%]
+tests/unit/test_urlcheck.py::test_valid[ftp://h/f] PASSED                [ 90%]
+tests/unit/test_urlcheck.py::test_valid[sftp://h/f] PASSED               [ 91%]
+tests/unit/test_urlcheck.py::test_valid[http://127.0.0.1:8080/data/10] PASSED [ 92%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[-empty] PASSED      [ 92%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[   -empty] PASSED   [ 93%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[example.com/file-no_scheme] PASSED [ 94%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[file:///etc/passwd-scheme] PASSED [ 95%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[javascript:alert(1)-scheme] PASSED [ 95%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[http://-no_host] PASSED [ 96%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[http://a.com:99999/x-malformed] PASSED [ 97%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[http://a.com/a b-whitespace] PASSED [ 97%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[http://a.com/\x00x-whitespace] PASSED [ 98%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[url9-too_long] PASSED [ 99%]
+tests/unit/test_urlcheck.py::test_redact_removes_secrets PASSED          [100%]
+======================= 140 passed in 187.25s (0:03:07) ========================
+
+===== PART B =====
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python3
+rootdir: /tmp/clean/OpenDownloadManager
+configfile: pytest.ini
+collecting ... collected 10 items
+tests/integration/test_portable_isolation.py::test_1_first_portable_run_creates_a_new_empty_database PASSED [ 10%]
+tests/integration/test_portable_isolation.py::test_2_installed_downloads_do_not_appear_in_portable PASSED [ 20%]
+tests/integration/test_portable_isolation.py::test_3_download_in_portable_does_not_affect_installed PASSED [ 30%]
+tests/integration/test_portable_isolation.py::test_4_download_in_installed_does_not_affect_portable PASSED [ 40%]
+tests/integration/test_portable_isolation.py::test_5_closing_and_reopening_portable_keeps_its_data PASSED [ 50%]
+tests/integration/test_portable_isolation.py::test_6_moving_the_portable_folder_keeps_data_and_resumes_the_partial_download PASSED [ 60%]
+tests/integration/test_portable_isolation.py::test_7_portable_works_without_any_installed_copy PASSED [ 70%]
+tests/integration/test_portable_isolation.py::test_8_no_interference_between_modes_running_at_the_same_time PASSED [ 80%]
+tests/integration/test_portable_isolation.py::test_missing_external_folder_gives_a_clear_error_in_portable_but_installed_behaviour_is_unchanged PASSED [ 90%]
+tests/integration/test_portable_isolation.py::test_packaged_layout_conflicts_never_open_any_data PASSED [100%]
+======================== 10 passed in 96.92s (0:01:36) =========================
+
+===== TOTAL (Linux, pytest): 150 passed (140 + 10), 0 failed, 0 errors, 0 skipped =====
+(35 of the 150 are new in 0.1.4: 25 unit tests for layout/markers/conflicts/path rewriting + 10 isolation integration tests with real aria2 and SHA-256.)
+
+===== EXECUTABLE-LEVEL CHECKS on the frozen program (Linux PyInstaller bundle built from this code) =====
+command: python scripts/exe_isolation_check.py --portable-dir <folder with odm-portable.json> --installed-dir <folder with odm-installed.json> --portable-zip <zip>
+working in <tmp>  (platform linux)
+[PASS] package: Portable folder has the portable marker only
+[PASS] package: Installed folder has the installed marker only
+[PASS] package: no Data/Downloads folder is shipped
+[PASS] zip: contains odm-portable.json, not odm-installed.json, no Data folder
+[PASS] 1/7 Portable first run works with no installation and no Python on PATH
+[PASS] 1 mode is portable
+[PASS] 1 data dir is <portable>/Data
+[PASS] 1 a NEW empty database was created inside the portable folder
+[PASS] 1 default download folder is <portable>/Downloads
+[PASS] 7 nothing was created in the installed data location
+[PASS] 1 portable root recorded in its own database
+[PASS] 2 Installed exe uses %LOCALAPPDATA%-style folder and sees ITS downloads
+[PASS] 2 Installed does not create Portable state
+[PASS] 2 Portable does NOT show the Installed downloads
+[PASS] 2 a second, fresh Portable copy is also empty and separate
+[PASS] 2/3 Installed database is unchanged after all Portable runs
+[PASS] 4 Portable shows only its own download; Installed still shows only its own
+[PASS] 5 closing and starting Portable again keeps its data
+[PASS] 6 after moving the folder the program uses the data in the NEW place
+[PASS] 6 paths inside the old root were rewritten to the new root
+[PASS] 6 paths OUTSIDE the old root were not changed
+[PASS] 6 a verified backup of the old database exists
+[PASS] 6 nothing was left or re-created at the old location
+[PASS] 6 Installed untouched by the move
+[PASS] 8 both markers -> refuses with exit code 5 and a clear message
+[PASS] 8 only the installed marker -> Installed mode (never Portable data)
+[PASS] 8 no marker -> refuses with exit code 5 (no silent fallback to Installed)
+[PASS] 8 damaged marker -> refuses
+[PASS] 8 --data-dir (pointing at Installed data) is refused by the packaged program
+[PASS] 8 ODM_DATA_DIR cannot redirect Portable to Installed data
+[PASS] 8 Installed database still unchanged after every conflict test
+[PASS] 8 Installed and Portable run at the same time, each with its own lock and engine
+[PASS] 8 each engine has its own RPC port and secret
+[PASS] 8 each has its own database, log and no foreign files
+[PASS] 8 Portable keeps its default download folder inside its own folder
+
+35/35 checks passed
+
+===== MUTATION CHECK (Linux) =====
+The original bug was re-introduced in a throw-away copy (Portable returning the Installed data folder).
+tests/integration/test_portable_isolation.py::test_1_first_portable_run_creates_a_new_empty_database FAILED immediately
+=> the new tests detect the reported defect; they do not pass vacuously.
+
+==================================================================================================
+WINDOWS - NOT EXECUTED BY THE AUTHOR OF THIS FILE
+==================================================================================================
+I have no Windows machine or runner. The Linux results above are NOT Windows results: they exercise the same Python code
+and a Linux-built frozen program, not the Windows .exe, the Windows file system, Inno Setup or Windows path rules.
+Nothing about Windows (pytest, the real Portable ZIP exe, the real Setup exe, the move test, the simultaneous run) has been verified.
+Known skips on Windows from earlier phases: 2 Linux-only tests that read /proc (loopback-only RPC, secret not on the command line).
+EXPECTATION (a prediction, NOT a result): 150 tests = 148 passed + 2 skipped on Windows.
+
+TO BE FILLED IN from the GitHub Actions run of "CI" and "Build Windows" (artifacts test-results-windows, exe-isolation-windows.json, odm-windows):
+  Windows pytest : ___ passed, ___ failed, ___ skipped
+  Windows exe-level isolation checks (exe-isolation-windows.json): ___/___ checks passed

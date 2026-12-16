@@ -22,7 +22,7 @@ UninstallDisplayIcon={app}\OpenDownloadManager.exe
 WizardStyle=modern
 
 [Files]
-Source: "..\dist\OpenDownloadManager\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+Source: "..\stage\installed\OpenDownloadManager\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 
 [Icons]
 Name: "{group}\Open Download Manager"; Filename: "{app}\OpenDownloadManager.exe"
@@ -33,4 +33,4 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
 
 [Run]
 Filename: "{app}\OpenDownloadManager.exe"; Description: "Launch Open Download Manager"; Flags: nowait postinstall skipifsilent
-; Note: user data (%APPDATA%\OpenDownloadManager) and downloaded files are NOT removed on uninstall.
+; Note: user data (%LOCALAPPDATA%\OpenDownloadManager) and downloaded files are NOT removed on uninstall.

@@ -154,6 +154,24 @@ class Database:
         with self._lock, self.conn:
             self.conn.execute("DELETE FROM downloads WHERE id=?", (task_id,))
 
+    def rewrite_paths(self, fn, setting: tuple[str, str] | None = None) -> int:
+        """Apply fn(path)->new_path|None to directory and file_path of every row, plus an optional setting,
+        in ONE transaction: an exception anywhere rolls everything back. Returns the number of rows changed."""
+        changed = 0
+        with self._lock, self.conn:
+            for row in self.conn.execute("SELECT id, directory, file_path FROM downloads").fetchall():
+                new_dir, new_file = fn(row["directory"]), fn(row["file_path"])
+                if new_dir is None and new_file is None:
+                    continue
+                self.conn.execute("UPDATE downloads SET directory=?, file_path=? WHERE id=?",
+                                  (row["directory"] if new_dir is None else new_dir,
+                                   row["file_path"] if new_file is None else new_file, row["id"]))
+                changed += 1
+            if setting:
+                self.conn.execute("INSERT INTO settings(key,value) VALUES(?,?) "
+                                  "ON CONFLICT(key) DO UPDATE SET value=excluded.value", setting)
+        return changed
+
     # -- settings -------------------------------------------------------------
     def get_setting(self, key: str, default: str | None = None) -> str | None:
         with self._lock:

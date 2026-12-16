@@ -62,3 +62,8 @@ git push -u origin main
 - بعد كل رفع نفّذ في نسخة مستنسخة: `python scripts/check_workflows.py --rev origin/main` (أو بدون `--rev` للملفات المحلية). يجب أن تكون النتيجة `RESULT: every action is the expected SHA-pinned version.`
 - إن لم يكن عندك git: أنشئ/حرّر الملفين من واجهة GitHub (Add file → Create new file، الاسم `.github/workflows/ci.yml`) والصق المحتوى من الملفين المرفقين.
 - افتح الملف على GitHub وتأكد بعينك أن أسطر `uses:` تحوي SHA طويلًا لا `@v4`.
+
+---
+## نسخة Portable والنسخة المثبتة (أُضيف في 0.1.4)
+- ملف `OpenDownloadManager-Portable.zip` يحوي `odm-portable.json` ويخزّن بياناته في `Data\` بجوار البرنامج؛ و`OpenDownloadManager-Setup.exe` يحوي `odm-installed.json` ويستعمل `%LOCALAPPDATA%\OpenDownloadManager`. لا تحذف هذين الملفين.
+- Build Windows يشغّل الآن `scripts/exe_isolation_check.py` على الملفات التنفيذية الحقيقية (من الـ ZIP ومن المثبّت)، ويرفع التقرير `exe-isolation-windows.json` ضمن Artifacts. أرسل لي هذا الملف (أو سجل الخطوة) لأتحقق من نتائج Windows الفعلية.

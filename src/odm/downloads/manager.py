@@ -28,6 +28,10 @@ class InvalidUrlError(ValueError):
         self.message = message
 
 
+class FolderUnavailableError(OSError):
+    pass
+
+
 class DuplicateUrlError(Exception):
     def __init__(self, existing: Task):
         super().__init__("This link is already in the list.")
@@ -35,7 +39,11 @@ class DuplicateUrlError(Exception):
 
 
 class DownloadManager:
-    def __init__(self, db: Database, engine: DownloadEngine, default_dir: str):
+    def __init__(self, db: Database, engine: DownloadEngine, default_dir: str, require_existing_dirs: bool = False):
+        # Portable mode sets require_existing_dirs: a restored download whose saved folder is missing or
+        # unwritable (e.g. an external drive) fails with a clear message instead of the engine silently
+        # re-creating that folder somewhere else. Installed mode keeps its previous behaviour.
+        self.require_existing_dirs = require_existing_dirs
         self.db = db
         self.engine = engine
         self.default_dir = default_dir
@@ -78,6 +86,11 @@ class DownloadManager:
     def _submit(self, task: Task, *, paused: bool, resuming: bool) -> None:
         out = ""
         directory = task.directory
+        if resuming and self.require_existing_dirs:
+            target = os.path.dirname(task.file_path) if task.file_path else task.directory
+            if not (os.path.isdir(target) and os.access(target, os.W_OK)):
+                raise FolderUnavailableError(f"The saved folder is not accessible: {target}. If it is on another "
+                                             "drive or computer, reconnect it, or cancel this download.")
         if resuming and task.file_path:
             # We KNOW this is our own partial file (bytes were written to it earlier).
             partial = task.file_path

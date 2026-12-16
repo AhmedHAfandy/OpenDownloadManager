@@ -7,13 +7,10 @@ import sys
 
 
 def data_dir() -> str:
+    """Installed-style data folder (kept for compatibility; the program itself now uses app.layout)."""
+    from odm.app.layout import installed_data_dir
     override = os.environ.get("ODM_DATA_DIR")
-    if override:
-        base = override
-    elif sys.platform == "win32":
-        base = os.path.join(os.environ.get("LOCALAPPDATA") or os.environ.get("APPDATA", os.path.expanduser("~")), "OpenDownloadManager")
-    else:
-        base = os.path.join(os.environ.get("XDG_DATA_HOME", os.path.expanduser("~/.local/share")), "odm")
+    base = override if override else installed_data_dir(os.environ, sys.platform)
     os.makedirs(base, exist_ok=True)
     return base
 
