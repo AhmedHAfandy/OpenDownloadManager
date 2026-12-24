@@ -7,6 +7,7 @@ import pytest
 from conftest import MB, wait_until
 from odm.engines.aria2_rpc import Aria2Rpc, RpcError
 from odm.engines.base import EngineUnavailable
+from support import procnet
 from support.server import sha256_file, sha256_of
 
 pytestmark = pytest.mark.needs_aria2
@@ -37,23 +38,25 @@ def test_rpc_client_refuses_non_loopback_host():
         Aria2Rpc(6800, "x", host="192.168.1.5")
 
 
-@pytest.mark.skipif(sys.platform != "linux", reason="uses /proc")
 def test_rpc_listens_on_loopback_only(engine):
-    with open("/proc/net/tcp") as fh:
-        rows = [l.split() for l in fh.read().splitlines()[1:]]
-    port_hex = f"{engine.port:04X}"
-    listening = [r[1] for r in rows if r[3] == "0A" and r[1].endswith(":" + port_hex)]
-    assert listening, "RPC port not found among listening sockets"
-    assert all(addr.startswith("0100007F") for addr in listening), listening  # 127.0.0.1 only
+    # Works on Linux (/proc) and Windows (netstat -ano): the sockets are looked up BY PROCESS ID, so another
+    # program listening on the same port number cannot make this pass or fail by accident.
+    socks = procnet.listening_sockets(engine.pid)
+    assert ("TCP" in {p for p, _a, _port in socks}), f"no listening TCP socket found for the engine: {socks}"
+    assert any(p == "TCP" and port == engine.port for p, _a, port in socks), \
+        f"the RPC port {engine.port} is not among the engine's listening sockets: {socks}"
+    not_local = [x for x in socks if not procnet.is_loopback(x[1])]
+    assert not not_local, f"engine is reachable from other interfaces: {not_local}"
+    assert not [x for x in socks if x[1] in procnet.WILDCARD], f"wildcard listener found: {socks}"
 
 
-@pytest.mark.skipif(sys.platform != "linux", reason="uses /proc")
 def test_secret_is_not_on_the_command_line(engine):
-    with open(f"/proc/{engine.pid}/cmdline", "rb") as fh:
-        cmdline = fh.read().decode(errors="replace")
-    secret = engine._secret
-    assert secret not in cmdline
-    assert oct(os.stat(engine._conf).st_mode & 0o777) == "0o600"
+    cmdline = procnet.command_line(engine.pid)
+    # prove the OS really returned THIS process's command line before concluding anything from its content
+    assert "--conf-path" in cmdline and os.path.basename(engine.binary).lower().replace(".exe", "") in cmdline.lower(), cmdline
+    assert engine._secret not in cmdline
+    ok, detail = procnet.private_to_current_user(engine._conf)     # POSIX mode 0600 / Windows ACL
+    assert ok, detail
 
 
 def test_secret_file_removed_on_stop(aria2_bin, tmp_path):

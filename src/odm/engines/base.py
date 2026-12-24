@@ -13,6 +13,11 @@ class EngineUnavailable(EngineError):
     """The engine process is not running / not reachable."""
 
 
+class EngineSecurityError(EngineUnavailable):
+    """The engine was NOT started because its secret file could not be created or secured (fail-closed).
+    Never retried. The message never contains the secret."""
+
+
 @dataclass
 class EngineItem:
     gid: str

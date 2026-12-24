@@ -1,0 +1,739 @@
+NOTE: this file is cumulative. The LATEST state is the last section (aria2 life-cycle round): 298 passed on Linux, 0 failed, 0 skipped.
+      Totals of earlier sections (214, 282) belong to earlier rounds. Windows has NOT been run at any point.
+
+# REAL test results, LINUX (Ubuntu 24.04 sandbox), from a clean unpack of the working tree, version 0.1.4
+# aria2 1.37.0, Python 3.12.3, PySide6 6.12.1, 2026-12-20
+# run in two parts because of a per-command time limit of the sandbox: part A = everything except test_portable_isolation.py, part B = test_portable_isolation.py
+# command: QT_QPA_PLATFORM=offscreen python -m pytest -v -rs -W default [--ignore=tests/integration/test_portable_isolation.py]
+
+===== PART A =====
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python3
+rootdir: /tmp/clean/OpenDownloadManager
+configfile: pytest.ini
+testpaths: tests
+collecting ... collected 272 items
+tests/integration/test_engine.py::test_engine_connects_and_reports_version PASSED [  0%]
+tests/integration/test_engine.py::test_wrong_rpc_secret_is_rejected PASSED [  0%]
+tests/integration/test_engine.py::test_rpc_client_refuses_non_loopback_host PASSED [  1%]
+tests/integration/test_engine.py::test_rpc_listens_on_loopback_only PASSED [  1%]
+tests/integration/test_engine.py::test_secret_is_not_on_the_command_line PASSED [  1%]
+tests/integration/test_engine.py::test_secret_file_removed_on_stop PASSED [  2%]
+tests/integration/test_engine.py::test_multi_connection_download_matches_sha256 PASSED [  2%]
+tests/integration/test_engine.py::test_server_without_range_support_uses_single_connection_and_stays_intact PASSED [  2%]
+tests/integration/test_engine.py::test_pause_stops_progress_and_resume_finishes_intact PASSED [  3%]
+tests/integration/test_engine.py::test_http_404_is_reported_as_error PASSED [  3%]
+tests/integration/test_engine.py::test_connection_refused_is_an_error PASSED [  4%]
+tests/integration/test_engine.py::test_connection_dropped_midway_is_retried_and_file_is_correct PASSED [  4%]
+tests/integration/test_engine.py::test_operations_fail_cleanly_when_engine_is_stopped PASSED [  4%]
+tests/integration/test_engine_security.py::test_every_socket_of_the_engine_is_on_loopback_tcp_and_udp PASSED [  5%]
+tests/integration/test_engine_security.py::test_rpc_port_is_reachable_on_loopback_but_not_through_a_network_address PASSED [  5%]
+tests/integration/test_engine_security.py::test_odm_talks_to_the_engine_locally_with_the_right_secret PASSED [  5%]
+tests/integration/test_engine_security.py::test_rpc_rejects_missing_empty_wrong_and_altered_secrets PASSED [  6%]
+tests/integration/test_engine_security.py::test_secret_file_exists_only_while_the_engine_runs_and_is_private PASSED [  6%]
+tests/integration/test_engine_security.py::test_secret_file_is_removed_after_a_hard_crash_followed_by_stop PASSED [  6%]
+tests/integration/test_engine_security.py::test_missing_engine_binary_fails_cleanly_and_leaves_no_secret_file PASSED [  7%]
+tests/integration/test_engine_security.py::test_engine_that_exits_immediately_fails_cleanly_and_leaves_no_secret_file PASSED [  7%]
+tests/integration/test_engine_security.py::test_failed_engine_start_releases_the_lock_and_the_database PASSED [  8%]
+tests/integration/test_engine_security.py::test_manager_survives_an_engine_that_cannot_be_restarted PASSED [  8%]
+tests/integration/test_engine_security.py::test_secret_never_appears_in_logs_errors_or_the_database PASSED [  8%]
+tests/integration/test_engine_security.py::test_a_stale_secret_file_with_loose_permissions_is_replaced_not_reused PASSED [  9%]
+tests/integration/test_engine_security.py::test_engine_refuses_to_start_when_the_old_secret_file_cannot_be_removed PASSED [  9%]
+tests/integration/test_manager.py::test_add_download_completes_and_is_recorded PASSED [  9%]
+tests/integration/test_manager.py::test_invalid_url_is_rejected_with_reason PASSED [ 10%]
+tests/integration/test_manager.py::test_duplicate_link_detected_then_redownload_keeps_both_files PASSED [ 10%]
+tests/integration/test_manager.py::test_existing_file_is_never_overwritten PASSED [ 11%]
+tests/integration/test_manager.py::test_arabic_and_spaces_in_names PASSED [ 11%]
+tests/integration/test_manager.py::test_path_traversal_in_requested_name_is_neutralised PASSED [ 11%]
+tests/integration/test_manager.py::test_pause_and_resume_via_manager PASSED [ 12%]
+tests/integration/test_manager.py::test_failure_is_recorded_with_friendly_message_and_retry_succeeds PASSED [ 12%]
+tests/integration/test_manager.py::test_dns_failure_message PASSED       [ 12%]
+tests/integration/test_manager.py::test_cancel_removes_partial_but_keeps_completed_files PASSED [ 13%]
+tests/integration/test_manager.py::test_cannot_remove_record_of_active_download PASSED [ 13%]
+tests/integration/test_manager.py::test_add_paused_then_resume PASSED    [ 13%]
+tests/integration/test_manager.py::test_restore_after_program_restart_resumes_instead_of_restarting PASSED [ 14%]
+tests/integration/test_manager.py::test_engine_crash_is_detected_and_download_still_correct PASSED [ 14%]
+tests/integration/test_manager.py::test_pause_all_resume_all PASSED      [ 15%]
+tests/integration/test_ui.py::test_add_dialog_validation_shows_reason PASSED [ 15%]
+tests/integration/test_ui.py::test_window_shows_download_progress_and_completion PASSED [ 15%]
+tests/integration/test_ui.py::test_window_shows_failure_reason PASSED    [ 16%]
+tests/integration/test_unicode_paths.py::test_arabic_data_dir_download_dir_and_requested_name PASSED [ 16%]
+tests/integration/test_unicode_paths.py::test_overlong_requested_name_is_shortened_not_failed PASSED [ 16%]
+tests/integration/test_unicode_paths.py::test_long_names_really_download_with_correct_content[arabic_400_chars] PASSED [ 17%]
+tests/integration/test_unicode_paths.py::test_long_names_really_download_with_correct_content[english_long_pdf] PASSED [ 17%]
+tests/integration/test_unicode_paths.py::test_long_names_really_download_with_correct_content[spaces_long_zip] PASSED [ 18%]
+tests/integration/test_unicode_paths.py::test_long_names_really_download_with_correct_content[arabic_multipart_ext] PASSED [ 18%]
+tests/unit/test_db.py::test_schema_and_integrity PASSED                  [ 18%]
+tests/unit/test_db.py::test_insert_get_update_delete PASSED              [ 19%]
+tests/unit/test_db.py::test_unknown_column_rejected PASSED               [ 19%]
+tests/unit/test_db.py::test_persists_across_reopen_and_migration_is_idempotent PASSED [ 19%]
+tests/unit/test_db.py::test_newer_schema_refused PASSED                  [ 20%]
+tests/unit/test_db.py::test_one_corrupt_row_does_not_hide_the_others PASSED [ 20%]
+tests/unit/test_db.py::test_filter_by_status PASSED                      [ 20%]
+tests/unit/test_db.py::test_error_log_bounded_and_recent PASSED          [ 21%]
+tests/unit/test_engine_conf_hardening.py::test_icacls_arguments_keep_only_the_current_user_and_system PASSED [ 21%]
+tests/unit/test_engine_conf_hardening.py::test_system_tools_are_run_by_absolute_path_not_through_PATH PASSED [ 22%]
+tests/unit/test_engine_conf_hardening.py::test_the_system_directory_comes_from_the_OS_not_from_environment_variables PASSED [ 22%]
+tests/unit/test_engine_conf_hardening.py::test_missing_system_tools_mean_failure_and_never_a_PATH_search[icacls] PASSED [ 22%]
+tests/unit/test_engine_conf_hardening.py::test_missing_system_tools_mean_failure_and_never_a_PATH_search[powershell] PASSED [ 23%]
+tests/unit/test_engine_conf_hardening.py::test_missing_system_tools_mean_failure_and_never_a_PATH_search[both] PASSED [ 23%]
+tests/unit/test_engine_conf_hardening.py::test_missing_icacls_blocks_the_secret_and_aria2 PASSED [ 23%]
+tests/unit/test_engine_conf_hardening.py::test_missing_powershell_blocks_the_secret_and_aria2 PASSED [ 24%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects[Users-info0] PASSED [ 24%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects[Everyone-info1] PASSED [ 25%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects[Authenticated Users-info2] PASSED [ 25%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects[Administrators-info3] PASSED [ 25%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects[another user-info4] PASSED [ 26%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects[a DENY entry for someone else-info5] PASSED [ 26%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects[inheritance still enabled-info6] PASSED [ 26%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects[an inherited entry-info7] PASSED [ 27%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects[no entry for the current user-info8] PASSED [ 27%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects[current user without full control-info9] PASSED [ 27%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects[an unresolved name instead of a SID-info10] PASSED [ 28%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_accepts_only_the_complete_policy PASSED [ 28%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects_missing_weak_or_deny_entries[SYSTEM missing-aces0] PASSED [ 29%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects_missing_weak_or_deny_entries[SYSTEM with Read only-aces1] PASSED [ 29%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects_missing_weak_or_deny_entries[SYSTEM entry is a Deny-aces2] PASSED [ 29%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects_missing_weak_or_deny_entries[SYSTEM Deny and no Allow-aces3] PASSED [ 30%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects_missing_weak_or_deny_entries[a Deny entry for the current user-aces4] PASSED [ 30%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects_missing_weak_or_deny_entries[current user only has a Deny entry-aces5] PASSED [ 30%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects_missing_weak_or_deny_entries[a Deny entry for another account-aces6] PASSED [ 31%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects_missing_weak_or_deny_entries[inherited SYSTEM entry-aces7] PASSED [ 31%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_when_the_current_user_is_SYSTEM_one_full_control_entry_is_enough PASSED [ 31%]
+tests/unit/test_engine_conf_hardening.py::test_unreadable_or_truncated_acl_output_is_none[None] PASSED [ 32%]
+tests/unit/test_engine_conf_hardening.py::test_unreadable_or_truncated_acl_output_is_none[] PASSED [ 32%]
+tests/unit/test_engine_conf_hardening.py::test_unreadable_or_truncated_acl_output_is_none[not json at all] PASSED [ 33%]
+tests/unit/test_engine_conf_hardening.py::test_unreadable_or_truncated_acl_output_is_none[{] PASSED [ 33%]
+tests/unit/test_engine_conf_hardening.py::test_unreadable_or_truncated_acl_output_is_none[{"me": "S-1-5-21-1-2-3-1001] PASSED [ 33%]
+tests/unit/test_engine_conf_hardening.py::test_unreadable_or_truncated_acl_output_is_none[[]] PASSED [ 34%]
+tests/unit/test_engine_conf_hardening.py::test_unreadable_or_truncated_acl_output_is_none[[1, 2]] PASSED [ 34%]
+tests/unit/test_engine_conf_hardening.py::test_unreadable_or_truncated_acl_output_is_none["text"] PASSED [ 34%]
+tests/unit/test_engine_conf_hardening.py::test_unreadable_or_truncated_acl_output_is_none[null] PASSED [ 35%]
+tests/unit/test_engine_conf_hardening.py::test_unreadable_or_truncated_acl_output_is_none[{}] PASSED [ 35%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[me missing-{"protected": true, "aces": []}] PASSED [ 36%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[protected missing-{"me": "S-1-5-21-1-2-3-1001", "aces": []}] PASSED [ 36%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[aces missing-{"me": "S-1-5-21-1-2-3-1001", "protected": true}] PASSED [ 36%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[me is not a SID-output3] PASSED [ 37%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[me is empty-output4] PASSED [ 37%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[me is a number-output5] PASSED [ 37%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[me is null-output6] PASSED [ 38%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[protected is the STRING false-output7] PASSED [ 38%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[protected is the STRING true-output8] PASSED [ 38%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[protected is a number-output9] PASSED [ 39%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[protected is null-output10] PASSED [ 39%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[aces is an object instead of a list-output11] PASSED [ 40%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[aces is a string-{"me": "S-1-5-21-1-2-3-1001", "protected": true, "aces": "none"}] PASSED [ 40%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[aces is null-{"me": "S-1-5-21-1-2-3-1001", "protected": true, "aces": null}] PASSED [ 40%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[an ace is not an object-{"me": "S-1-5-21-1-2-3-1001", "protected": true, "aces": ["S-1-5-18"]}] PASSED [ 41%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[an ace has no sid-output15] PASSED [ 41%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[an ace has no type-output16] PASSED [ 41%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[an ace has no rights-output17] PASSED [ 42%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[an ace has no inherited flag-output18] PASSED [ 42%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[an ace sid is empty-output19] PASSED [ 43%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[an ace sid is a number-output20] PASSED [ 43%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[an ace type is unknown-output21] PASSED [ 43%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[an ace type is lower case-output22] PASSED [ 44%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[an ace rights is a number-output23] PASSED [ 44%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[an ace rights is empty-output24] PASSED [ 44%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[an ace inherited is the STRING False-output25] PASSED [ 45%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[an ace inherited is a number-output26] PASSED [ 45%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[one good ace and one bad ace-output27] PASSED [ 45%]
+tests/unit/test_engine_conf_hardening.py::test_wellformed_acl_output_is_parsed PASSED [ 46%]
+tests/unit/test_engine_conf_hardening.py::test_malformed_acl_output_never_reaches_the_secret_write PASSED [ 46%]
+tests/unit/test_engine_conf_hardening.py::test_simulated_windows_normal_path_secures_and_verifies_BEFORE_the_secret_is_written PASSED [ 47%]
+tests/unit/test_engine_conf_hardening.py::test_a_failing_icacls_blocks_the_secret_and_the_engine_start PASSED [ 47%]
+tests/unit/test_engine_conf_hardening.py::test_a_failing_icacls_prevents_aria2_from_starting_and_is_not_retried PASSED [ 47%]
+tests/unit/test_engine_conf_hardening.py::test_icacls_success_is_not_trusted_the_real_acl_is_checked PASSED [ 48%]
+tests/unit/test_engine_conf_hardening.py::test_an_unreadable_acl_fails_closed PASSED [ 48%]
+tests/unit/test_engine_conf_hardening.py::test_missing_user_name_fails_closed PASSED [ 48%]
+tests/unit/test_engine_conf_hardening.py::test_a_leftover_file_is_deleted_and_never_reused_simulated_windows PASSED [ 49%]
+tests/unit/test_engine_conf_hardening.py::test_failure_at_every_step_leaves_no_secret_file_and_no_open_handle[create] PASSED [ 49%]
+tests/unit/test_engine_conf_hardening.py::test_failure_at_every_step_leaves_no_secret_file_and_no_open_handle[icacls] PASSED [ 50%]
+tests/unit/test_engine_conf_hardening.py::test_failure_at_every_step_leaves_no_secret_file_and_no_open_handle[acl] PASSED [ 50%]
+tests/unit/test_engine_conf_hardening.py::test_failure_at_every_step_leaves_no_secret_file_and_no_open_handle[reopen] PASSED [ 50%]
+tests/unit/test_engine_conf_hardening.py::test_failure_at_every_step_leaves_no_secret_file_and_no_open_handle[write] PASSED [ 51%]
+tests/unit/test_engine_conf_hardening.py::test_a_leftover_file_that_cannot_be_deleted_fails_closed_and_is_not_written_to PASSED [ 51%]
+tests/unit/test_engine_conf_hardening.py::test_posix_file_that_is_not_private_is_refused_and_removed PASSED [ 51%]
+tests/unit/test_engine_conf_hardening.py::test_other_platforms_never_call_icacls PASSED [ 52%]
+tests/unit/test_engine_conf_hardening.py::test_rpc_readiness_failure_kills_the_engine_and_removes_the_secret_file PASSED [ 52%]
+tests/unit/test_engine_conf_hardening.py::test_each_failed_attempt_removes_the_secret_file_before_the_next_attempt PASSED [ 52%]
+tests/unit/test_instance.py::test_second_instance_is_refused_until_the_first_releases PASSED [ 53%]
+tests/unit/test_layout.py::test_portable_marker_gives_portable_layout_next_to_the_exe PASSED [ 53%]
+tests/unit/test_layout.py::test_installed_marker_keeps_the_existing_localappdata_folder PASSED [ 54%]
+tests/unit/test_layout.py::test_installed_falls_back_to_appdata_only_like_before PASSED [ 54%]
+tests/unit/test_layout.py::test_both_markers_refuse_to_start PASSED      [ 54%]
+tests/unit/test_layout.py::test_no_marker_refuses_to_start_and_does_not_guess PASSED [ 55%]
+tests/unit/test_layout.py::test_damaged_or_mismatched_marker_refuses[p-{not json] PASSED [ 55%]
+tests/unit/test_layout.py::test_damaged_or_mismatched_marker_refuses[p-] PASSED [ 55%]
+tests/unit/test_layout.py::test_damaged_or_mismatched_marker_refuses[p-[]] PASSED [ 56%]
+tests/unit/test_layout.py::test_damaged_or_mismatched_marker_refuses[p-{"mode": "installed"}] PASSED [ 56%]
+tests/unit/test_layout.py::test_damaged_or_mismatched_marker_refuses[i-{] PASSED [ 56%]
+tests/unit/test_layout.py::test_damaged_or_mismatched_marker_refuses[i-{"mode": "portable"}] PASSED [ 57%]
+tests/unit/test_layout.py::test_the_mode_never_depends_on_file_or_folder_names PASSED [ 57%]
+tests/unit/test_layout.py::test_packaged_program_refuses_data_dir_and_ignores_the_env_override PASSED [ 58%]
+tests/unit/test_layout.py::test_development_runs_keep_the_overrides PASSED [ 58%]
+tests/unit/test_layout.py::test_prepare_creates_portable_folders PASSED  [ 58%]
+tests/unit/test_layout.py::test_unwritable_portable_folder_stops_and_never_uses_another_folder PASSED [ 59%]
+tests/unit/test_misc.py::test_format PASSED                              [ 59%]
+tests/unit/test_misc.py::test_categories PASSED                          [ 59%]
+tests/unit/test_misc.py::test_friendly_errors_do_not_leak_raw_text PASSED [ 60%]
+tests/unit/test_misc.py::test_task_progress_eta PASSED                   [ 60%]
+tests/unit/test_misc.py::test_friendly_error_reads_engine_text_for_code_1 PASSED [ 61%]
+tests/unit/test_misc.py::test_windows_style_engine_messages_are_mapped PASSED [ 61%]
+tests/unit/test_name_limits.py::test_every_limit_is_respected_and_extension_survives[arabic_400] PASSED [ 61%]
+tests/unit/test_name_limits.py::test_every_limit_is_respected_and_extension_survives[english_400_pdf] PASSED [ 62%]
+tests/unit/test_name_limits.py::test_every_limit_is_respected_and_extension_survives[spaces] PASSED [ 62%]
+tests/unit/test_name_limits.py::test_every_limit_is_respected_and_extension_survives[arabic_spaces_multi_ext] PASSED [ 62%]
+tests/unit/test_name_limits.py::test_every_limit_is_respected_and_extension_survives[emoji_surrogates] PASSED [ 63%]
+tests/unit/test_name_limits.py::test_every_limit_is_respected_and_extension_survives[mixed_rtl_ltr] PASSED [ 63%]
+tests/unit/test_name_limits.py::test_short_names_are_left_alone PASSED   [ 63%]
+tests/unit/test_name_limits.py::test_windows_limits_depend_on_the_folder_length PASSED [ 64%]
+tests/unit/test_name_limits.py::test_folder_that_leaves_no_room_is_refused_with_a_clear_message PASSED [ 64%]
+tests/unit/test_name_limits.py::test_filesystem_with_a_small_name_limit_is_honoured PASSED [ 65%]
+tests/unit/test_name_limits.py::test_probe_result_is_used_by_fit_name_on_unix_rules PASSED [ 65%]
+tests/unit/test_name_limits.py::test_nonsensical_probe_values_fall_back_to_the_default[0] PASSED [ 65%]
+tests/unit/test_name_limits.py::test_nonsensical_probe_values_fall_back_to_the_default[-1] PASSED [ 66%]
+tests/unit/test_name_limits.py::test_nonsensical_probe_values_fall_back_to_the_default[7] PASSED [ 66%]
+tests/unit/test_name_limits.py::test_nonsensical_probe_values_fall_back_to_the_default[None] PASSED [ 66%]
+tests/unit/test_name_limits.py::test_nonsensical_probe_values_fall_back_to_the_default[x] PASSED [ 67%]
+tests/unit/test_name_limits.py::test_probe_errors_fall_back_to_the_default PASSED [ 67%]
+tests/unit/test_name_limits.py::test_program_works_when_os_pathconf_does_not_exist PASSED [ 68%]
+tests/unit/test_name_limits.py::test_the_real_file_system_accepts_the_shortened_names[arabic_400] PASSED [ 68%]
+tests/unit/test_name_limits.py::test_the_real_file_system_accepts_the_shortened_names[english_400_pdf] PASSED [ 68%]
+tests/unit/test_name_limits.py::test_the_real_file_system_accepts_the_shortened_names[arabic_spaces_multi_ext] PASSED [ 69%]
+tests/unit/test_name_limits.py::test_engine_paths_with_mixed_separators_are_normalised_for_windows PASSED [ 69%]
+tests/unit/test_name_pipeline.py::test_name_sent_to_engine_equals_stored_name_and_fits[name0-.bin] PASSED [ 69%]
+tests/unit/test_name_pipeline.py::test_name_sent_to_engine_equals_stored_name_and_fits[name1-.pdf] PASSED [ 70%]
+tests/unit/test_name_pipeline.py::test_name_sent_to_engine_equals_stored_name_and_fits[name2-.zip] PASSED [ 70%]
+tests/unit/test_name_pipeline.py::test_name_sent_to_engine_equals_stored_name_and_fits[name3-.tar.gz] PASSED [ 70%]
+tests/unit/test_paths.py::test_sanitize[report.pdf-report.pdf] PASSED    [ 71%]
+tests/unit/test_paths.py::test_sanitize[../../etc/passwd-passwd] PASSED  [ 71%]
+tests/unit/test_paths.py::test_sanitize[..\\..\\windows\\system32\\evil.dll-evil.dll] PASSED [ 72%]
+tests/unit/test_paths.py::test_sanitize[a/b/c.txt-c.txt] PASSED          [ 72%]
+tests/unit/test_paths.py::test_sanitize[..-download] PASSED              [ 72%]
+tests/unit/test_paths.py::test_sanitize[-download] PASSED                [ 73%]
+tests/unit/test_paths.py::test_sanitize[   ...  -download] PASSED        [ 73%]
+tests/unit/test_paths.py::test_sanitize[na<me>:x|y?.zip-na_me__x_y_.zip] PASSED [ 73%]
+tests/unit/test_paths.py::test_sanitize[CON-_CON] PASSED                 [ 74%]
+tests/unit/test_paths.py::test_sanitize[nul.txt-_nul.txt] PASSED         [ 74%]
+tests/unit/test_paths.py::test_sanitize[\u0645\u0644\u0641 \u0627\u062e\u062a\u0628\u0627\u0631.bin-\u0645\u0644\u0641 \u0627\u062e\u062a\u0628\u0627\u0631.bin] PASSED [ 75%]
+tests/unit/test_paths.py::test_sanitize[file with spaces.zip-file with spaces.zip] PASSED [ 75%]
+tests/unit/test_paths.py::test_sanitize[trailing.dot.-trailing.dot] PASSED [ 75%]
+tests/unit/test_paths.py::test_sanitize_never_contains_separator_or_dotdot PASSED [ 76%]
+tests/unit/test_paths.py::test_sanitize_length_limit_keeps_extension PASSED [ 76%]
+tests/unit/test_paths.py::test_guess_filename PASSED                     [ 76%]
+tests/unit/test_paths.py::test_ensure_within PASSED                      [ 77%]
+tests/unit/test_paths.py::test_bidi_override_characters_are_removed PASSED [ 77%]
+tests/unit/test_paths.py::test_fit_name_respects_path_limit_and_keeps_extension PASSED [ 77%]
+tests/unit/test_paths.py::test_remove_with_retry PASSED                  [ 78%]
+tests/unit/test_paths.py::test_names_are_capped_in_utf8_bytes_too PASSED [ 78%]
+tests/unit/test_portable_paths.py::test_map_path_windows_flavour_is_case_insensitive_and_keeps_inner_case PASSED [ 79%]
+tests/unit/test_portable_paths.py::test_map_path_respects_folder_boundaries_and_external_paths PASSED [ 79%]
+tests/unit/test_portable_paths.py::test_map_path_posix_flavour PASSED    [ 79%]
+tests/unit/test_portable_paths.py::test_same_root PASSED                 [ 80%]
+tests/unit/test_portable_paths.py::test_first_run_records_the_root_and_changes_nothing PASSED [ 80%]
+tests/unit/test_portable_paths.py::test_unchanged_root_makes_no_backup_and_no_changes PASSED [ 80%]
+tests/unit/test_portable_paths.py::test_moved_root_backs_up_then_rewrites_only_inside_paths PASSED [ 81%]
+tests/unit/test_portable_paths.py::test_rewrite_is_atomic_an_error_midway_changes_nothing PASSED [ 81%]
+tests/unit/test_portable_paths.py::test_failed_backup_aborts_before_any_change PASSED [ 81%]
+tests/unit/test_procnet_parsers.py::test_netstat_listing_is_filtered_by_pid_and_keeps_only_listeners PASSED [ 82%]
+tests/unit/test_procnet_parsers.py::test_netstat_wildcards_are_detected_as_non_loopback PASSED [ 82%]
+tests/unit/test_procnet_parsers.py::test_is_loopback[127.0.0.1-True] PASSED [ 83%]
+tests/unit/test_procnet_parsers.py::test_is_loopback[::1-True] PASSED    [ 83%]
+tests/unit/test_procnet_parsers.py::test_is_loopback[[::1]-True] PASSED  [ 83%]
+tests/unit/test_procnet_parsers.py::test_is_loopback[::ffff:127.0.0.1-True] PASSED [ 84%]
+tests/unit/test_procnet_parsers.py::test_is_loopback[0.0.0.0-False] PASSED [ 84%]
+tests/unit/test_procnet_parsers.py::test_is_loopback[::-False] PASSED    [ 84%]
+tests/unit/test_procnet_parsers.py::test_is_loopback[192.168.1.5-False] PASSED [ 85%]
+tests/unit/test_procnet_parsers.py::test_is_loopback[192.0.2.2-False] PASSED [ 85%]
+tests/unit/test_procnet_parsers.py::test_is_loopback[fe80::1%12-False] PASSED [ 86%]
+tests/unit/test_procnet_parsers.py::test_proc_net_parsing_filters_by_inode_and_listen_state PASSED [ 86%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_accepts_the_complete_policy_only PASSED [ 86%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[inheritance not disabled-info0] PASSED [ 87%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[inheritance flag missing/None-info1] PASSED [ 87%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[inherited entry for the user-info2] PASSED [ 87%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[inherited entry for SYSTEM-info3] PASSED [ 88%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[user has no FullControl-info4] PASSED [ 88%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[SYSTEM has no FullControl-info5] PASSED [ 88%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[SYSTEM missing-info6] PASSED [ 89%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[current user missing-info7] PASSED [ 89%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[Deny entry for the current user-info8] PASSED [ 90%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[Deny entry for SYSTEM-info9] PASSED [ 90%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[Deny entry for another account-info10] PASSED [ 90%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[Users group-info11] PASSED [ 91%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[Everyone-info12] PASSED [ 91%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[Authenticated Users-info13] PASSED [ 91%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[Administrators-info14] PASSED [ 92%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[another user-info15] PASSED [ 92%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[unresolved name instead of a SID-info16] PASSED [ 93%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[a malformed SID-info17] PASSED [ 93%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[no entries at all-info18] PASSED [ 93%]
+tests/unit/test_procnet_parsers.py::test_the_independent_policy_does_not_use_the_programs_own_check PASSED [ 94%]
+tests/unit/test_urlcheck.py::test_valid[http://a.com/f.zip] PASSED       [ 94%]
+tests/unit/test_urlcheck.py::test_valid[https://a.com:8443/x?y=1] PASSED [ 94%]
+tests/unit/test_urlcheck.py::test_valid[ftp://h/f] PASSED                [ 95%]
+tests/unit/test_urlcheck.py::test_valid[sftp://h/f] PASSED               [ 95%]
+tests/unit/test_urlcheck.py::test_valid[http://127.0.0.1:8080/data/10] PASSED [ 95%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[-empty] PASSED      [ 96%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[   -empty] PASSED   [ 96%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[example.com/file-no_scheme] PASSED [ 97%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[file:///etc/passwd-scheme] PASSED [ 97%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[javascript:alert(1)-scheme] PASSED [ 97%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[http://-no_host] PASSED [ 98%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[http://a.com:99999/x-malformed] PASSED [ 98%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[http://a.com/a b-whitespace] PASSED [ 98%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[http://a.com/\x00x-whitespace] PASSED [ 99%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[url9-too_long] PASSED [ 99%]
+tests/unit/test_urlcheck.py::test_redact_removes_secrets PASSED          [100%]
+======================= 272 passed in 240.43s (0:04:00) ========================
+
+===== PART B =====
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python3
+rootdir: /tmp/clean/OpenDownloadManager
+configfile: pytest.ini
+collecting ... collected 10 items
+tests/integration/test_portable_isolation.py::test_1_first_portable_run_creates_a_new_empty_database PASSED [ 10%]
+tests/integration/test_portable_isolation.py::test_2_installed_downloads_do_not_appear_in_portable PASSED [ 20%]
+tests/integration/test_portable_isolation.py::test_3_download_in_portable_does_not_affect_installed PASSED [ 30%]
+tests/integration/test_portable_isolation.py::test_4_download_in_installed_does_not_affect_portable PASSED [ 40%]
+tests/integration/test_portable_isolation.py::test_5_closing_and_reopening_portable_keeps_its_data PASSED [ 50%]
+tests/integration/test_portable_isolation.py::test_6_moving_the_portable_folder_keeps_data_and_resumes_the_partial_download PASSED [ 60%]
+tests/integration/test_portable_isolation.py::test_7_portable_works_without_any_installed_copy PASSED [ 70%]
+tests/integration/test_portable_isolation.py::test_8_no_interference_between_modes_running_at_the_same_time PASSED [ 80%]
+tests/integration/test_portable_isolation.py::test_missing_external_folder_gives_a_clear_error_in_portable_but_installed_behaviour_is_unchanged PASSED [ 90%]
+tests/integration/test_portable_isolation.py::test_packaged_layout_conflicts_never_open_any_data PASSED [100%]
+======================== 10 passed in 96.77s (0:01:36) =========================
+
+===== TOTAL (Linux, pytest): 282 passed (272 + 10), 0 failed, 0 errors, 0 skipped, 0 warnings from the project =====
+(The "asyncio_default_fixture_loop_scope" line, if present, comes from a pytest-asyncio plugin installed in this sandbox, not from the project.)
+Skip mechanisms still present in the tree (both environmental, unrelated to Windows support):
+  tests/unit/test_instance.py : pytest.importorskip("PySide6")   - skips only if PySide6 is not installed
+  tests/conftest.py           : pytest.skip when the aria2c binary itself is missing (CI on Windows provides it)
+No test of release 0.1.4 was removed: 103 test functions then, 150 now.
+
+===== BEFORE this round's fix (this round's new tests against the previous adapter, i.e. the snapshot you reviewed; Linux) =====
+33 failed, 86 passed (tests/unit/test_engine_conf_hardening.py + tests/unit/test_procnet_parsers.py). The failures:
+  22 test_wrongly_typed_or_incomplete_acl_output_is_unverifiable   (e.g. the TEXT "false" in 'protected' became True via bool(); a single ACE object was accepted in place of a list)
+   3 test_missing_system_tools_mean_failure_and_never_a_PATH_search (bare 'icacls'/'powershell' were launched through PATH when the absolute path was missing)
+   2 test_acl_policy_rejects_missing_weak_or_deny_entries          (SYSTEM was optional)
+   1 each: test_acl_policy_accepts_only_the_complete_policy, test_the_system_directory_comes_from_the_OS_not_from_environment_variables,
+           test_system_tools_are_run_by_absolute_path_not_through_PATH, test_missing_powershell_blocks_the_secret_and_aria2,
+           test_missing_icacls_blocks_the_secret_and_aria2, test_malformed_acl_output_never_reaches_the_secret_write
+
+===== MUTATION CHECKS (Linux): each protection reverted, one at a time, in a throw-away copy; the matching tests must FAIL =====
+Round 1 (previous report): F1 icacls failure only warns 3 | F2 ACL never read back 4 | F3 unreadable ACL accepted 2 | F4 leftover file reused 3 |
+                           F5 security failure retried 1 | F6 file not removed after failed write 9 | F7 secret written before securing 2 |
+                           F8 Administrators accepted 1 | F9 _spawn leaves file 1
+Round 2 (this round):
+G1  SYSTEM optional again                                           -> 3 tests FAILED
+G2  Deny entries of the user/SYSTEM tolerated                       -> 1 test FAILED
+G3  icacls falls back to the bare name (PATH search)                -> 3 tests FAILED
+G4  powershell falls back to the bare name (PATH search)            -> 3 tests FAILED
+G5  tool directory taken from the SystemRoot environment variable   -> 1 test FAILED
+G6  'protected' converted with bool() ("false" becomes True)        -> 6 tests FAILED
+G7  a single ACE object accepted in place of a list                 -> 1 test FAILED
+G8  'inherited' accepted when it is not a boolean                   -> 3 tests FAILED
+G9  'me' not validated as a SID                                     -> 2 tests FAILED
+G10 FullControl check always true                                   -> 2 tests FAILED
+G11 the INDEPENDENT test policy stops requiring SYSTEM              -> 2 tests FAILED
+G12 the INDEPENDENT test policy tolerates Deny entries              -> 2 tests FAILED
+
+==================================================================================================
+WINDOWS - NOT EXECUTED BY THE AUTHOR OF THIS FILE
+==================================================================================================
+I cannot run GitHub Actions or a Windows machine. NOTHING below is verified on Windows:
+  - GetSystemDirectoryW through ctypes (new in this round: the System32 location comes from the OS, not from environment variables)
+  - the real icacls call (absolute path, /inheritance:r, /grant:r for the current user and SYSTEM)
+  - the real read-back of the ACL with PowerShell Get-Acl, the exact JSON types it produces (real booleans, "Allow"/"Deny",
+    FileSystemRights text such as "FullControl") and the policy applied to it
+  - netstat -ano / Get-CimInstance based inspection used by the integration tests
+The unit tests in tests/unit/test_engine_conf_hardening.py SIMULATE the Windows branch on Linux (fake icacls / PowerShell output /
+System32 directory): they prove the logic, the order of operations and every failure path, NOT how Windows behaves.
+The REAL Windows checks are the integration tests that run on every OS (they exercise icacls and Get-Acl for real only on Windows):
+  test_a_stale_secret_file_with_loose_permissions_is_replaced_not_reused
+  test_secret_file_exists_only_while_the_engine_runs_and_is_private
+  test_secret_is_not_on_the_command_line  (reads the file's real ACL back, with the independent policy of tests/support/procnet.py)
+  test_engine_refuses_to_start_when_the_old_secret_file_cannot_be_removed
+Any mismatch between the real Get-Acl output and what the program expects makes the program REFUSE to start the engine (fail-closed);
+it cannot silently accept an unverified ACL.
+EXPECTATION (a prediction, NOT a result): on Windows 298 tests = 298 passed, 0 skipped (282 before the aria2 life-cycle round, 298 after it).
+
+TO BE FILLED IN from the GitHub Actions run of "CI" (artifact test-results-windows) - CI has NOT been run yet:
+  Windows pytest : ___ passed, ___ failed, ___ skipped
+  per-test lines : grep -E "test_engine_security|test_engine.py::test_(rpc_listens|secret|wrong|operations)|test_engine_conf_hardening|test_procnet_parsers" test-windows.txt
+  skipped count  : grep -c SKIPPED test-windows.txt      (must print 0)
+
+# REAL test results, LINUX (Ubuntu 24.04 sandbox), from a clean unpack of the working tree, version 0.1.4
+# aria2 1.37.0, Python 3.12.3, PySide6 6.12.1, 2026-12-22
+# run in two parts because of a per-command time limit of the sandbox: part A = everything except test_portable_isolation.py, part B = test_portable_isolation.py
+# command: QT_QPA_PLATFORM=offscreen python -m pytest -v -rs -W default [--ignore=tests/integration/test_portable_isolation.py]
+
+
+
+##################################################################################################
+# LATEST ROUND - aria2 process life cycle (an unexpected error after Popen left aria2 running)
+##################################################################################################
+Reproduced first with a REAL child process (Linux): RuntimeError after Popen -> exception RuntimeError, the process STILL RUNNING,
+secret file deleted, adapter.is_alive() == True (a later start() would have returned early without a usable engine).
+After the fix, the same repro: process dead (exit code -9), file deleted, is_alive() False, pid None, stop() afterwards fine.
+
+===== PART A (everything except test_portable_isolation.py), clean unpack =====
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python3
+rootdir: /tmp/clean/OpenDownloadManager
+configfile: pytest.ini
+testpaths: tests
+collecting ... collected 288 items
+tests/integration/test_engine.py::test_engine_connects_and_reports_version PASSED [  0%]
+tests/integration/test_engine.py::test_wrong_rpc_secret_is_rejected PASSED [  0%]
+tests/integration/test_engine.py::test_rpc_client_refuses_non_loopback_host PASSED [  1%]
+tests/integration/test_engine.py::test_rpc_listens_on_loopback_only PASSED [  1%]
+tests/integration/test_engine.py::test_secret_is_not_on_the_command_line PASSED [  1%]
+tests/integration/test_engine.py::test_secret_file_removed_on_stop PASSED [  2%]
+tests/integration/test_engine.py::test_multi_connection_download_matches_sha256 PASSED [  2%]
+tests/integration/test_engine.py::test_server_without_range_support_uses_single_connection_and_stays_intact PASSED [  2%]
+tests/integration/test_engine.py::test_pause_stops_progress_and_resume_finishes_intact PASSED [  3%]
+tests/integration/test_engine.py::test_http_404_is_reported_as_error PASSED [  3%]
+tests/integration/test_engine.py::test_connection_refused_is_an_error PASSED [  3%]
+tests/integration/test_engine.py::test_connection_dropped_midway_is_retried_and_file_is_correct PASSED [  4%]
+tests/integration/test_engine.py::test_operations_fail_cleanly_when_engine_is_stopped PASSED [  4%]
+tests/integration/test_engine_security.py::test_every_socket_of_the_engine_is_on_loopback_tcp_and_udp PASSED [  4%]
+tests/integration/test_engine_security.py::test_rpc_port_is_reachable_on_loopback_but_not_through_a_network_address PASSED [  5%]
+tests/integration/test_engine_security.py::test_odm_talks_to_the_engine_locally_with_the_right_secret PASSED [  5%]
+tests/integration/test_engine_security.py::test_rpc_rejects_missing_empty_wrong_and_altered_secrets PASSED [  5%]
+tests/integration/test_engine_security.py::test_secret_file_exists_only_while_the_engine_runs_and_is_private PASSED [  6%]
+tests/integration/test_engine_security.py::test_secret_file_is_removed_after_a_hard_crash_followed_by_stop PASSED [  6%]
+tests/integration/test_engine_security.py::test_missing_engine_binary_fails_cleanly_and_leaves_no_secret_file PASSED [  6%]
+tests/integration/test_engine_security.py::test_engine_that_exits_immediately_fails_cleanly_and_leaves_no_secret_file PASSED [  7%]
+tests/integration/test_engine_security.py::test_failed_engine_start_releases_the_lock_and_the_database PASSED [  7%]
+tests/integration/test_engine_security.py::test_manager_survives_an_engine_that_cannot_be_restarted PASSED [  7%]
+tests/integration/test_engine_security.py::test_secret_never_appears_in_logs_errors_or_the_database PASSED [  8%]
+tests/integration/test_engine_security.py::test_a_stale_secret_file_with_loose_permissions_is_replaced_not_reused PASSED [  8%]
+tests/integration/test_engine_security.py::test_engine_refuses_to_start_when_the_old_secret_file_cannot_be_removed PASSED [  9%]
+tests/integration/test_engine_security.py::test_unexpected_error_after_aria2_started_leaves_no_process_and_no_secret_file PASSED [  9%]
+tests/integration/test_manager.py::test_add_download_completes_and_is_recorded PASSED [  9%]
+tests/integration/test_manager.py::test_invalid_url_is_rejected_with_reason PASSED [ 10%]
+tests/integration/test_manager.py::test_duplicate_link_detected_then_redownload_keeps_both_files PASSED [ 10%]
+tests/integration/test_manager.py::test_existing_file_is_never_overwritten PASSED [ 10%]
+tests/integration/test_manager.py::test_arabic_and_spaces_in_names PASSED [ 11%]
+tests/integration/test_manager.py::test_path_traversal_in_requested_name_is_neutralised PASSED [ 11%]
+tests/integration/test_manager.py::test_pause_and_resume_via_manager PASSED [ 11%]
+tests/integration/test_manager.py::test_failure_is_recorded_with_friendly_message_and_retry_succeeds PASSED [ 12%]
+tests/integration/test_manager.py::test_dns_failure_message PASSED       [ 12%]
+tests/integration/test_manager.py::test_cancel_removes_partial_but_keeps_completed_files PASSED [ 12%]
+tests/integration/test_manager.py::test_cannot_remove_record_of_active_download PASSED [ 13%]
+tests/integration/test_manager.py::test_add_paused_then_resume PASSED    [ 13%]
+tests/integration/test_manager.py::test_restore_after_program_restart_resumes_instead_of_restarting PASSED [ 13%]
+tests/integration/test_manager.py::test_engine_crash_is_detected_and_download_still_correct PASSED [ 14%]
+tests/integration/test_manager.py::test_pause_all_resume_all PASSED      [ 14%]
+tests/integration/test_ui.py::test_add_dialog_validation_shows_reason PASSED [ 14%]
+tests/integration/test_ui.py::test_window_shows_download_progress_and_completion PASSED [ 15%]
+tests/integration/test_ui.py::test_window_shows_failure_reason PASSED    [ 15%]
+tests/integration/test_unicode_paths.py::test_arabic_data_dir_download_dir_and_requested_name PASSED [ 15%]
+tests/integration/test_unicode_paths.py::test_overlong_requested_name_is_shortened_not_failed PASSED [ 16%]
+tests/integration/test_unicode_paths.py::test_long_names_really_download_with_correct_content[arabic_400_chars] PASSED [ 16%]
+tests/integration/test_unicode_paths.py::test_long_names_really_download_with_correct_content[english_long_pdf] PASSED [ 17%]
+tests/integration/test_unicode_paths.py::test_long_names_really_download_with_correct_content[spaces_long_zip] PASSED [ 17%]
+tests/integration/test_unicode_paths.py::test_long_names_really_download_with_correct_content[arabic_multipart_ext] PASSED [ 17%]
+tests/unit/test_db.py::test_schema_and_integrity PASSED                  [ 18%]
+tests/unit/test_db.py::test_insert_get_update_delete PASSED              [ 18%]
+tests/unit/test_db.py::test_unknown_column_rejected PASSED               [ 18%]
+tests/unit/test_db.py::test_persists_across_reopen_and_migration_is_idempotent PASSED [ 19%]
+tests/unit/test_db.py::test_newer_schema_refused PASSED                  [ 19%]
+tests/unit/test_db.py::test_one_corrupt_row_does_not_hide_the_others PASSED [ 19%]
+tests/unit/test_db.py::test_filter_by_status PASSED                      [ 20%]
+tests/unit/test_db.py::test_error_log_bounded_and_recent PASSED          [ 20%]
+tests/unit/test_engine_conf_hardening.py::test_icacls_arguments_keep_only_the_current_user_and_system PASSED [ 20%]
+tests/unit/test_engine_conf_hardening.py::test_system_tools_are_run_by_absolute_path_not_through_PATH PASSED [ 21%]
+tests/unit/test_engine_conf_hardening.py::test_the_system_directory_comes_from_the_OS_not_from_environment_variables PASSED [ 21%]
+tests/unit/test_engine_conf_hardening.py::test_missing_system_tools_mean_failure_and_never_a_PATH_search[icacls] PASSED [ 21%]
+tests/unit/test_engine_conf_hardening.py::test_missing_system_tools_mean_failure_and_never_a_PATH_search[powershell] PASSED [ 22%]
+tests/unit/test_engine_conf_hardening.py::test_missing_system_tools_mean_failure_and_never_a_PATH_search[both] PASSED [ 22%]
+tests/unit/test_engine_conf_hardening.py::test_missing_icacls_blocks_the_secret_and_aria2 PASSED [ 22%]
+tests/unit/test_engine_conf_hardening.py::test_missing_powershell_blocks_the_secret_and_aria2 PASSED [ 23%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects[Users-info0] PASSED [ 23%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects[Everyone-info1] PASSED [ 23%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects[Authenticated Users-info2] PASSED [ 24%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects[Administrators-info3] PASSED [ 24%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects[another user-info4] PASSED [ 25%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects[a DENY entry for someone else-info5] PASSED [ 25%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects[inheritance still enabled-info6] PASSED [ 25%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects[an inherited entry-info7] PASSED [ 26%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects[no entry for the current user-info8] PASSED [ 26%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects[current user without full control-info9] PASSED [ 26%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects[an unresolved name instead of a SID-info10] PASSED [ 27%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_accepts_only_the_complete_policy PASSED [ 27%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects_missing_weak_or_deny_entries[SYSTEM missing-aces0] PASSED [ 27%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects_missing_weak_or_deny_entries[SYSTEM with Read only-aces1] PASSED [ 28%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects_missing_weak_or_deny_entries[SYSTEM entry is a Deny-aces2] PASSED [ 28%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects_missing_weak_or_deny_entries[SYSTEM Deny and no Allow-aces3] PASSED [ 28%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects_missing_weak_or_deny_entries[a Deny entry for the current user-aces4] PASSED [ 29%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects_missing_weak_or_deny_entries[current user only has a Deny entry-aces5] PASSED [ 29%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects_missing_weak_or_deny_entries[a Deny entry for another account-aces6] PASSED [ 29%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_rejects_missing_weak_or_deny_entries[inherited SYSTEM entry-aces7] PASSED [ 30%]
+tests/unit/test_engine_conf_hardening.py::test_acl_policy_when_the_current_user_is_SYSTEM_one_full_control_entry_is_enough PASSED [ 30%]
+tests/unit/test_engine_conf_hardening.py::test_unreadable_or_truncated_acl_output_is_none[None] PASSED [ 30%]
+tests/unit/test_engine_conf_hardening.py::test_unreadable_or_truncated_acl_output_is_none[] PASSED [ 31%]
+tests/unit/test_engine_conf_hardening.py::test_unreadable_or_truncated_acl_output_is_none[not json at all] PASSED [ 31%]
+tests/unit/test_engine_conf_hardening.py::test_unreadable_or_truncated_acl_output_is_none[{] PASSED [ 31%]
+tests/unit/test_engine_conf_hardening.py::test_unreadable_or_truncated_acl_output_is_none[{"me": "S-1-5-21-1-2-3-1001] PASSED [ 32%]
+tests/unit/test_engine_conf_hardening.py::test_unreadable_or_truncated_acl_output_is_none[[]] PASSED [ 32%]
+tests/unit/test_engine_conf_hardening.py::test_unreadable_or_truncated_acl_output_is_none[[1, 2]] PASSED [ 32%]
+tests/unit/test_engine_conf_hardening.py::test_unreadable_or_truncated_acl_output_is_none["text"] PASSED [ 33%]
+tests/unit/test_engine_conf_hardening.py::test_unreadable_or_truncated_acl_output_is_none[null] PASSED [ 33%]
+tests/unit/test_engine_conf_hardening.py::test_unreadable_or_truncated_acl_output_is_none[{}] PASSED [ 34%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[me missing-{"protected": true, "aces": []}] PASSED [ 34%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[protected missing-{"me": "S-1-5-21-1-2-3-1001", "aces": []}] PASSED [ 34%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[aces missing-{"me": "S-1-5-21-1-2-3-1001", "protected": true}] PASSED [ 35%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[me is not a SID-output3] PASSED [ 35%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[me is empty-output4] PASSED [ 35%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[me is a number-output5] PASSED [ 36%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[me is null-output6] PASSED [ 36%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[protected is the STRING false-output7] PASSED [ 36%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[protected is the STRING true-output8] PASSED [ 37%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[protected is a number-output9] PASSED [ 37%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[protected is null-output10] PASSED [ 37%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[aces is an object instead of a list-output11] PASSED [ 38%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[aces is a string-{"me": "S-1-5-21-1-2-3-1001", "protected": true, "aces": "none"}] PASSED [ 38%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[aces is null-{"me": "S-1-5-21-1-2-3-1001", "protected": true, "aces": null}] PASSED [ 38%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[an ace is not an object-{"me": "S-1-5-21-1-2-3-1001", "protected": true, "aces": ["S-1-5-18"]}] PASSED [ 39%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[an ace has no sid-output15] PASSED [ 39%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[an ace has no type-output16] PASSED [ 39%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[an ace has no rights-output17] PASSED [ 40%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[an ace has no inherited flag-output18] PASSED [ 40%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[an ace sid is empty-output19] PASSED [ 40%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[an ace sid is a number-output20] PASSED [ 41%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[an ace type is unknown-output21] PASSED [ 41%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[an ace type is lower case-output22] PASSED [ 42%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[an ace rights is a number-output23] PASSED [ 42%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[an ace rights is empty-output24] PASSED [ 42%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[an ace inherited is the STRING False-output25] PASSED [ 43%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[an ace inherited is a number-output26] PASSED [ 43%]
+tests/unit/test_engine_conf_hardening.py::test_wrongly_typed_or_incomplete_acl_output_is_unverifiable[one good ace and one bad ace-output27] PASSED [ 43%]
+tests/unit/test_engine_conf_hardening.py::test_wellformed_acl_output_is_parsed PASSED [ 44%]
+tests/unit/test_engine_conf_hardening.py::test_malformed_acl_output_never_reaches_the_secret_write PASSED [ 44%]
+tests/unit/test_engine_conf_hardening.py::test_simulated_windows_normal_path_secures_and_verifies_BEFORE_the_secret_is_written PASSED [ 44%]
+tests/unit/test_engine_conf_hardening.py::test_a_failing_icacls_blocks_the_secret_and_the_engine_start PASSED [ 45%]
+tests/unit/test_engine_conf_hardening.py::test_a_failing_icacls_prevents_aria2_from_starting_and_is_not_retried PASSED [ 45%]
+tests/unit/test_engine_conf_hardening.py::test_icacls_success_is_not_trusted_the_real_acl_is_checked PASSED [ 45%]
+tests/unit/test_engine_conf_hardening.py::test_an_unreadable_acl_fails_closed PASSED [ 46%]
+tests/unit/test_engine_conf_hardening.py::test_missing_user_name_fails_closed PASSED [ 46%]
+tests/unit/test_engine_conf_hardening.py::test_a_leftover_file_is_deleted_and_never_reused_simulated_windows PASSED [ 46%]
+tests/unit/test_engine_conf_hardening.py::test_failure_at_every_step_leaves_no_secret_file_and_no_open_handle[create] PASSED [ 47%]
+tests/unit/test_engine_conf_hardening.py::test_failure_at_every_step_leaves_no_secret_file_and_no_open_handle[icacls] PASSED [ 47%]
+tests/unit/test_engine_conf_hardening.py::test_failure_at_every_step_leaves_no_secret_file_and_no_open_handle[acl] PASSED [ 47%]
+tests/unit/test_engine_conf_hardening.py::test_failure_at_every_step_leaves_no_secret_file_and_no_open_handle[reopen] PASSED [ 48%]
+tests/unit/test_engine_conf_hardening.py::test_failure_at_every_step_leaves_no_secret_file_and_no_open_handle[write] PASSED [ 48%]
+tests/unit/test_engine_conf_hardening.py::test_a_leftover_file_that_cannot_be_deleted_fails_closed_and_is_not_written_to PASSED [ 48%]
+tests/unit/test_engine_conf_hardening.py::test_posix_file_that_is_not_private_is_refused_and_removed PASSED [ 49%]
+tests/unit/test_engine_conf_hardening.py::test_other_platforms_never_call_icacls PASSED [ 49%]
+tests/unit/test_engine_conf_hardening.py::test_rpc_readiness_failure_kills_the_engine_and_removes_the_secret_file PASSED [ 50%]
+tests/unit/test_engine_conf_hardening.py::test_each_failed_attempt_removes_the_secret_file_before_the_next_attempt PASSED [ 50%]
+tests/unit/test_engine_lifecycle.py::test_unexpected_error_after_popen_stops_the_process_and_removes_the_secret_file[RpcError] PASSED [ 50%]
+tests/unit/test_engine_lifecycle.py::test_unexpected_error_after_popen_stops_the_process_and_removes_the_secret_file[RuntimeError] PASSED [ 51%]
+tests/unit/test_engine_lifecycle.py::test_unexpected_error_after_popen_stops_the_process_and_removes_the_secret_file[ValueError] PASSED [ 51%]
+tests/unit/test_engine_lifecycle.py::test_unexpected_error_after_popen_stops_the_process_and_removes_the_secret_file[TypeError] PASSED [ 51%]
+tests/unit/test_engine_lifecycle.py::test_unexpected_error_after_popen_stops_the_process_and_removes_the_secret_file[KeyboardInterrupt] PASSED [ 52%]
+tests/unit/test_engine_lifecycle.py::test_a_bad_rpc_response_after_popen_stops_the_process PASSED [ 52%]
+tests/unit/test_engine_lifecycle.py::test_an_error_creating_the_rpc_client_after_popen_stops_the_process PASSED [ 52%]
+tests/unit/test_engine_lifecycle.py::test_the_process_is_stopped_BEFORE_the_secret_file_is_deleted PASSED [ 53%]
+tests/unit/test_engine_lifecycle.py::test_kill_is_not_called_on_a_process_that_already_exited PASSED [ 53%]
+tests/unit/test_engine_lifecycle.py::test_engine_unavailable_is_still_retried_three_times_and_every_process_is_stopped PASSED [ 53%]
+tests/unit/test_engine_lifecycle.py::test_security_failures_are_still_not_retried_and_never_reach_popen PASSED [ 54%]
+tests/unit/test_engine_lifecycle.py::test_the_stdout_log_handle_is_closed_after_a_failed_start PASSED [ 54%]
+tests/unit/test_engine_lifecycle.py::test_a_process_that_cannot_be_killed_keeps_its_reference_and_blocks_a_second_engine PASSED [ 54%]
+tests/unit/test_engine_lifecycle.py::test_stop_does_not_forget_a_process_that_survives PASSED [ 55%]
+tests/unit/test_engine_lifecycle.py::test_a_real_child_process_is_terminated_after_an_unexpected_error PASSED [ 55%]
+tests/unit/test_instance.py::test_second_instance_is_refused_until_the_first_releases PASSED [ 55%]
+tests/unit/test_layout.py::test_portable_marker_gives_portable_layout_next_to_the_exe PASSED [ 56%]
+tests/unit/test_layout.py::test_installed_marker_keeps_the_existing_localappdata_folder PASSED [ 56%]
+tests/unit/test_layout.py::test_installed_falls_back_to_appdata_only_like_before PASSED [ 56%]
+tests/unit/test_layout.py::test_both_markers_refuse_to_start PASSED      [ 57%]
+tests/unit/test_layout.py::test_no_marker_refuses_to_start_and_does_not_guess PASSED [ 57%]
+tests/unit/test_layout.py::test_damaged_or_mismatched_marker_refuses[p-{not json] PASSED [ 57%]
+tests/unit/test_layout.py::test_damaged_or_mismatched_marker_refuses[p-] PASSED [ 58%]
+tests/unit/test_layout.py::test_damaged_or_mismatched_marker_refuses[p-[]] PASSED [ 58%]
+tests/unit/test_layout.py::test_damaged_or_mismatched_marker_refuses[p-{"mode": "installed"}] PASSED [ 59%]
+tests/unit/test_layout.py::test_damaged_or_mismatched_marker_refuses[i-{] PASSED [ 59%]
+tests/unit/test_layout.py::test_damaged_or_mismatched_marker_refuses[i-{"mode": "portable"}] PASSED [ 59%]
+tests/unit/test_layout.py::test_the_mode_never_depends_on_file_or_folder_names PASSED [ 60%]
+tests/unit/test_layout.py::test_packaged_program_refuses_data_dir_and_ignores_the_env_override PASSED [ 60%]
+tests/unit/test_layout.py::test_development_runs_keep_the_overrides PASSED [ 60%]
+tests/unit/test_layout.py::test_prepare_creates_portable_folders PASSED  [ 61%]
+tests/unit/test_layout.py::test_unwritable_portable_folder_stops_and_never_uses_another_folder PASSED [ 61%]
+tests/unit/test_misc.py::test_format PASSED                              [ 61%]
+tests/unit/test_misc.py::test_categories PASSED                          [ 62%]
+tests/unit/test_misc.py::test_friendly_errors_do_not_leak_raw_text PASSED [ 62%]
+tests/unit/test_misc.py::test_task_progress_eta PASSED                   [ 62%]
+tests/unit/test_misc.py::test_friendly_error_reads_engine_text_for_code_1 PASSED [ 63%]
+tests/unit/test_misc.py::test_windows_style_engine_messages_are_mapped PASSED [ 63%]
+tests/unit/test_name_limits.py::test_every_limit_is_respected_and_extension_survives[arabic_400] PASSED [ 63%]
+tests/unit/test_name_limits.py::test_every_limit_is_respected_and_extension_survives[english_400_pdf] PASSED [ 64%]
+tests/unit/test_name_limits.py::test_every_limit_is_respected_and_extension_survives[spaces] PASSED [ 64%]
+tests/unit/test_name_limits.py::test_every_limit_is_respected_and_extension_survives[arabic_spaces_multi_ext] PASSED [ 64%]
+tests/unit/test_name_limits.py::test_every_limit_is_respected_and_extension_survives[emoji_surrogates] PASSED [ 65%]
+tests/unit/test_name_limits.py::test_every_limit_is_respected_and_extension_survives[mixed_rtl_ltr] PASSED [ 65%]
+tests/unit/test_name_limits.py::test_short_names_are_left_alone PASSED   [ 65%]
+tests/unit/test_name_limits.py::test_windows_limits_depend_on_the_folder_length PASSED [ 66%]
+tests/unit/test_name_limits.py::test_folder_that_leaves_no_room_is_refused_with_a_clear_message PASSED [ 66%]
+tests/unit/test_name_limits.py::test_filesystem_with_a_small_name_limit_is_honoured PASSED [ 67%]
+tests/unit/test_name_limits.py::test_probe_result_is_used_by_fit_name_on_unix_rules PASSED [ 67%]
+tests/unit/test_name_limits.py::test_nonsensical_probe_values_fall_back_to_the_default[0] PASSED [ 67%]
+tests/unit/test_name_limits.py::test_nonsensical_probe_values_fall_back_to_the_default[-1] PASSED [ 68%]
+tests/unit/test_name_limits.py::test_nonsensical_probe_values_fall_back_to_the_default[7] PASSED [ 68%]
+tests/unit/test_name_limits.py::test_nonsensical_probe_values_fall_back_to_the_default[None] PASSED [ 68%]
+tests/unit/test_name_limits.py::test_nonsensical_probe_values_fall_back_to_the_default[x] PASSED [ 69%]
+tests/unit/test_name_limits.py::test_probe_errors_fall_back_to_the_default PASSED [ 69%]
+tests/unit/test_name_limits.py::test_program_works_when_os_pathconf_does_not_exist PASSED [ 69%]
+tests/unit/test_name_limits.py::test_the_real_file_system_accepts_the_shortened_names[arabic_400] PASSED [ 70%]
+tests/unit/test_name_limits.py::test_the_real_file_system_accepts_the_shortened_names[english_400_pdf] PASSED [ 70%]
+tests/unit/test_name_limits.py::test_the_real_file_system_accepts_the_shortened_names[arabic_spaces_multi_ext] PASSED [ 70%]
+tests/unit/test_name_limits.py::test_engine_paths_with_mixed_separators_are_normalised_for_windows PASSED [ 71%]
+tests/unit/test_name_pipeline.py::test_name_sent_to_engine_equals_stored_name_and_fits[name0-.bin] PASSED [ 71%]
+tests/unit/test_name_pipeline.py::test_name_sent_to_engine_equals_stored_name_and_fits[name1-.pdf] PASSED [ 71%]
+tests/unit/test_name_pipeline.py::test_name_sent_to_engine_equals_stored_name_and_fits[name2-.zip] PASSED [ 72%]
+tests/unit/test_name_pipeline.py::test_name_sent_to_engine_equals_stored_name_and_fits[name3-.tar.gz] PASSED [ 72%]
+tests/unit/test_paths.py::test_sanitize[report.pdf-report.pdf] PASSED    [ 72%]
+tests/unit/test_paths.py::test_sanitize[../../etc/passwd-passwd] PASSED  [ 73%]
+tests/unit/test_paths.py::test_sanitize[..\\..\\windows\\system32\\evil.dll-evil.dll] PASSED [ 73%]
+tests/unit/test_paths.py::test_sanitize[a/b/c.txt-c.txt] PASSED          [ 73%]
+tests/unit/test_paths.py::test_sanitize[..-download] PASSED              [ 74%]
+tests/unit/test_paths.py::test_sanitize[-download] PASSED                [ 74%]
+tests/unit/test_paths.py::test_sanitize[   ...  -download] PASSED        [ 75%]
+tests/unit/test_paths.py::test_sanitize[na<me>:x|y?.zip-na_me__x_y_.zip] PASSED [ 75%]
+tests/unit/test_paths.py::test_sanitize[CON-_CON] PASSED                 [ 75%]
+tests/unit/test_paths.py::test_sanitize[nul.txt-_nul.txt] PASSED         [ 76%]
+tests/unit/test_paths.py::test_sanitize[\u0645\u0644\u0641 \u0627\u062e\u062a\u0628\u0627\u0631.bin-\u0645\u0644\u0641 \u0627\u062e\u062a\u0628\u0627\u0631.bin] PASSED [ 76%]
+tests/unit/test_paths.py::test_sanitize[file with spaces.zip-file with spaces.zip] PASSED [ 76%]
+tests/unit/test_paths.py::test_sanitize[trailing.dot.-trailing.dot] PASSED [ 77%]
+tests/unit/test_paths.py::test_sanitize_never_contains_separator_or_dotdot PASSED [ 77%]
+tests/unit/test_paths.py::test_sanitize_length_limit_keeps_extension PASSED [ 77%]
+tests/unit/test_paths.py::test_guess_filename PASSED                     [ 78%]
+tests/unit/test_paths.py::test_ensure_within PASSED                      [ 78%]
+tests/unit/test_paths.py::test_bidi_override_characters_are_removed PASSED [ 78%]
+tests/unit/test_paths.py::test_fit_name_respects_path_limit_and_keeps_extension PASSED [ 79%]
+tests/unit/test_paths.py::test_remove_with_retry PASSED                  [ 79%]
+tests/unit/test_paths.py::test_names_are_capped_in_utf8_bytes_too PASSED [ 79%]
+tests/unit/test_portable_paths.py::test_map_path_windows_flavour_is_case_insensitive_and_keeps_inner_case PASSED [ 80%]
+tests/unit/test_portable_paths.py::test_map_path_respects_folder_boundaries_and_external_paths PASSED [ 80%]
+tests/unit/test_portable_paths.py::test_map_path_posix_flavour PASSED    [ 80%]
+tests/unit/test_portable_paths.py::test_same_root PASSED                 [ 81%]
+tests/unit/test_portable_paths.py::test_first_run_records_the_root_and_changes_nothing PASSED [ 81%]
+tests/unit/test_portable_paths.py::test_unchanged_root_makes_no_backup_and_no_changes PASSED [ 81%]
+tests/unit/test_portable_paths.py::test_moved_root_backs_up_then_rewrites_only_inside_paths PASSED [ 82%]
+tests/unit/test_portable_paths.py::test_rewrite_is_atomic_an_error_midway_changes_nothing PASSED [ 82%]
+tests/unit/test_portable_paths.py::test_failed_backup_aborts_before_any_change PASSED [ 82%]
+tests/unit/test_procnet_parsers.py::test_netstat_listing_is_filtered_by_pid_and_keeps_only_listeners PASSED [ 83%]
+tests/unit/test_procnet_parsers.py::test_netstat_wildcards_are_detected_as_non_loopback PASSED [ 83%]
+tests/unit/test_procnet_parsers.py::test_is_loopback[127.0.0.1-True] PASSED [ 84%]
+tests/unit/test_procnet_parsers.py::test_is_loopback[::1-True] PASSED    [ 84%]
+tests/unit/test_procnet_parsers.py::test_is_loopback[[::1]-True] PASSED  [ 84%]
+tests/unit/test_procnet_parsers.py::test_is_loopback[::ffff:127.0.0.1-True] PASSED [ 85%]
+tests/unit/test_procnet_parsers.py::test_is_loopback[0.0.0.0-False] PASSED [ 85%]
+tests/unit/test_procnet_parsers.py::test_is_loopback[::-False] PASSED    [ 85%]
+tests/unit/test_procnet_parsers.py::test_is_loopback[192.168.1.5-False] PASSED [ 86%]
+tests/unit/test_procnet_parsers.py::test_is_loopback[192.0.2.2-False] PASSED [ 86%]
+tests/unit/test_procnet_parsers.py::test_is_loopback[fe80::1%12-False] PASSED [ 86%]
+tests/unit/test_procnet_parsers.py::test_proc_net_parsing_filters_by_inode_and_listen_state PASSED [ 87%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_accepts_the_complete_policy_only PASSED [ 87%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[inheritance not disabled-info0] PASSED [ 87%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[inheritance flag missing/None-info1] PASSED [ 88%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[inherited entry for the user-info2] PASSED [ 88%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[inherited entry for SYSTEM-info3] PASSED [ 88%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[user has no FullControl-info4] PASSED [ 89%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[SYSTEM has no FullControl-info5] PASSED [ 89%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[SYSTEM missing-info6] PASSED [ 89%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[current user missing-info7] PASSED [ 90%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[Deny entry for the current user-info8] PASSED [ 90%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[Deny entry for SYSTEM-info9] PASSED [ 90%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[Deny entry for another account-info10] PASSED [ 91%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[Users group-info11] PASSED [ 91%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[Everyone-info12] PASSED [ 92%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[Authenticated Users-info13] PASSED [ 92%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[Administrators-info14] PASSED [ 92%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[another user-info15] PASSED [ 93%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[unresolved name instead of a SID-info16] PASSED [ 93%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[a malformed SID-info17] PASSED [ 93%]
+tests/unit/test_procnet_parsers.py::test_independent_acl_policy_rejects[no entries at all-info18] PASSED [ 94%]
+tests/unit/test_procnet_parsers.py::test_the_independent_policy_does_not_use_the_programs_own_check PASSED [ 94%]
+tests/unit/test_urlcheck.py::test_valid[http://a.com/f.zip] PASSED       [ 94%]
+tests/unit/test_urlcheck.py::test_valid[https://a.com:8443/x?y=1] PASSED [ 95%]
+tests/unit/test_urlcheck.py::test_valid[ftp://h/f] PASSED                [ 95%]
+tests/unit/test_urlcheck.py::test_valid[sftp://h/f] PASSED               [ 95%]
+tests/unit/test_urlcheck.py::test_valid[http://127.0.0.1:8080/data/10] PASSED [ 96%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[-empty] PASSED      [ 96%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[   -empty] PASSED   [ 96%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[example.com/file-no_scheme] PASSED [ 97%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[file:///etc/passwd-scheme] PASSED [ 97%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[javascript:alert(1)-scheme] PASSED [ 97%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[http://-no_host] PASSED [ 98%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[http://a.com:99999/x-malformed] PASSED [ 98%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[http://a.com/a b-whitespace] PASSED [ 98%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[http://a.com/\x00x-whitespace] PASSED [ 99%]
+tests/unit/test_urlcheck.py::test_invalid_has_reason[url9-too_long] PASSED [ 99%]
+tests/unit/test_urlcheck.py::test_redact_removes_secrets PASSED          [100%]
+======================= 288 passed in 242.54s (0:04:02) ========================
+
+===== PART B =====
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python3
+rootdir: /tmp/clean/OpenDownloadManager
+configfile: pytest.ini
+collecting ... collected 10 items
+tests/integration/test_portable_isolation.py::test_1_first_portable_run_creates_a_new_empty_database PASSED [ 10%]
+tests/integration/test_portable_isolation.py::test_2_installed_downloads_do_not_appear_in_portable PASSED [ 20%]
+tests/integration/test_portable_isolation.py::test_3_download_in_portable_does_not_affect_installed PASSED [ 30%]
+tests/integration/test_portable_isolation.py::test_4_download_in_installed_does_not_affect_portable PASSED [ 40%]
+tests/integration/test_portable_isolation.py::test_5_closing_and_reopening_portable_keeps_its_data PASSED [ 50%]
+tests/integration/test_portable_isolation.py::test_6_moving_the_portable_folder_keeps_data_and_resumes_the_partial_download PASSED [ 60%]
+tests/integration/test_portable_isolation.py::test_7_portable_works_without_any_installed_copy PASSED [ 70%]
+tests/integration/test_portable_isolation.py::test_8_no_interference_between_modes_running_at_the_same_time PASSED [ 80%]
+tests/integration/test_portable_isolation.py::test_missing_external_folder_gives_a_clear_error_in_portable_but_installed_behaviour_is_unchanged PASSED [ 90%]
+tests/integration/test_portable_isolation.py::test_packaged_layout_conflicts_never_open_any_data PASSED [100%]
+======================== 10 passed in 97.37s (0:01:37) =========================
+
+===== TOTAL (Linux, pytest): 298 passed (288 + 10), 0 failed, 0 errors, 0 skipped, 0 warnings from the project =====
+Previous round: 282. New this round: 16 tests (15 in tests/unit/test_engine_lifecycle.py, 1 real-aria2 test in tests/integration/test_engine_security.py).
+Test functions: v0.1.4 had 103, the previous snapshot 150, now 162; none was removed.
+Skip mechanisms still in the tree (environmental, unrelated to Windows support): importorskip("PySide6") in tests/unit/test_instance.py;
+pytest.skip in tests/conftest.py when the aria2c binary itself is missing (CI on Windows provides it).
+
+===== BEFORE the fix (the new tests against the previous adapter = snapshot2 as reviewed; Linux) =====
+FAILED unit/test_engine_lifecycle.py::test_unexpected_error_after_popen_stops_the_process_and_removes_the_secret_file[RpcError]
+FAILED unit/test_engine_lifecycle.py::test_unexpected_error_after_popen_stops_the_process_and_removes_the_secret_file[RuntimeError]
+FAILED unit/test_engine_lifecycle.py::test_unexpected_error_after_popen_stops_the_process_and_removes_the_secret_file[ValueError]
+FAILED unit/test_engine_lifecycle.py::test_unexpected_error_after_popen_stops_the_process_and_removes_the_secret_file[TypeError]
+FAILED unit/test_engine_lifecycle.py::test_unexpected_error_after_popen_stops_the_process_and_removes_the_secret_file[KeyboardInterrupt]
+FAILED unit/test_engine_lifecycle.py::test_a_bad_rpc_response_after_popen_stops_the_process
+FAILED unit/test_engine_lifecycle.py::test_an_error_creating_the_rpc_client_after_popen_stops_the_process
+FAILED unit/test_engine_lifecycle.py::test_the_process_is_stopped_BEFORE_the_secret_file_is_deleted
+FAILED unit/test_engine_lifecycle.py::test_kill_is_not_called_on_a_process_that_already_exited
+FAILED unit/test_engine_lifecycle.py::test_engine_unavailable_is_still_retried_three_times_and_every_process_is_stopped
+FAILED unit/test_engine_lifecycle.py::test_a_process_that_cannot_be_killed_keeps_its_reference_and_blocks_a_second_engine
+FAILED unit/test_engine_lifecycle.py::test_stop_does_not_forget_a_process_that_survives
+FAILED unit/test_engine_lifecycle.py::test_a_real_child_process_is_terminated_after_an_unexpected_error
+FAILED integration/test_engine_security.py::test_unexpected_error_after_aria2_started_leaves_no_process_and_no_secret_file
+14 failed, 3 passed, 12 deselected in 34.97s
+(Some of these fail only because the new attributes/methods _orphan/_terminate do not exist in the old adapter; the behavioural ones are
+the RpcError/RuntimeError/ValueError/TypeError/KeyboardInterrupt cases, the bad-response and constructor cases, the ordering test, the
+stdout-handle test, the REAL child process test and the REAL aria2 test.)
+
+===== MUTATION CHECKS (Linux), one part of the fix reverted at a time in a throw-away copy; tests must FAIL =====
+H1 process NOT stopped after an unexpected error (the reported defect)      -> 12 tests FAILED
+H2 a surviving process is forgotten (no orphan reference)                   ->  2 tests FAILED
+H3 secret file removed BEFORE the process is stopped                        ->  1 test FAILED
+H4 unexpected exceptions retried like EngineUnavailable                     -> 10 tests FAILED
+H5 a second engine may start while an orphan is alive                       ->  1 test FAILED
+H6 kill() called even on an already-exited process                          ->  1 test FAILED
+H7 stop() ignores an orphan left by a failed start                          ->  2 tests FAILED
+H8 adapter still reports alive / keeps _proc after a failed start          ->  6 tests FAILED
+
+==================================================================================================
+WINDOWS - STILL NOT EXECUTED (this round too)
+==================================================================================================
+Nothing about this life-cycle fix was run on Windows. Specifically unverified there:
+  - Popen.kill() == TerminateProcess on a real aria2.exe, and wait() returning in time
+  - that deleting aria2.conf right after the process is stopped always succeeds (an antivirus scanner may hold it briefly)
+  - the real-process tests (a sleeping python child; the real aria2 test) on a Windows runner
+The ACL/PowerShell/icacls/GetSystemDirectoryW items listed above are also still unverified. CI has NOT been run.
